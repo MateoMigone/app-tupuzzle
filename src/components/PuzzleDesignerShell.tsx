@@ -1,5 +1,6 @@
 "use client";
 
+import { BoxLidPreview } from "@/components/box/BoxLidPreview";
 import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
@@ -56,7 +57,10 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
         <ol className="grid grid-cols-4 gap-2">
           {STEPS.map((step) => {
             const isCurrent = state.activeStep === step.id;
-            const isUnlocked = step.id === "product" || step.id === "photo";
+            const isUnlocked =
+              step.id === "product" ||
+              step.id === "photo" ||
+              (step.id === "box" && state.image !== null);
 
             return (
               <li key={step.id}>
@@ -185,8 +189,76 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
                   transform={state.transform}
                   onTransformChange={updateTransform}
                 />
+
+                <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-ink-muted sm:text-sm">
+                    ¿Conforme con el encuadre? Seguí para personalizar la tapa
+                    de tu caja de madera.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveStep("box")}
+                    className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+                  >
+                    Personalizar caja de madera
+                  </button>
+                </div>
               </>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* Paso 3: Personalización de la caja de madera */}
+      {state.activeStep === "box" && (
+        <section
+          aria-labelledby="box-customization-heading"
+          className="space-y-5"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-block rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+                Paso 3 de 4
+              </span>
+              <h1
+                id="box-customization-heading"
+                className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+              >
+                Personalizá la tapa de tu caja
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Puzzle de {selectedProduct.name} ·{" "}
+                {state.orientation === "landscape" ? "Horizontal" : "Vertical"}{" "}
+                ({formatDimensionsCm(effectiveDimensionsMm)})
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveStep("photo")}
+              className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+            >
+              Volver a la foto
+            </button>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+            <div className="rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+              <BoxLidPreview
+                config={selectedProduct.customFields}
+                customization={state.box}
+              />
+            </div>
+
+            <div className="rounded-3xl border border-dashed border-line bg-surface-muted/45 p-5 text-sm text-ink-muted">
+              <p className="font-semibold text-ink">
+                Controles de dedicatoria, tipografía e íconos
+              </p>
+              <p className="mt-1">
+                Próximos pasos de la Fase 3: frase con contador y filtro de
+                emojis, selector de tipografía e ícono monocromático opcional.
+              </p>
+            </div>
           </div>
         </section>
       )}
