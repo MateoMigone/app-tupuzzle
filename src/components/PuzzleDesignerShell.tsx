@@ -1,7 +1,9 @@
 "use client";
 
+import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
 import { ProductSelector } from "@/components/product/ProductSelector";
+import { useImageUpload } from "@/hooks/useImageUpload";
 import { usePuzzleDesigner } from "@/hooks/usePuzzleDesigner";
 import { formatDimensionsCm } from "@/lib/geometry";
 import type { DesignerStep } from "@/types/editor";
@@ -31,8 +33,18 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     selectProduct,
     setOrientation,
     setActiveStep,
+    setImage,
     updateTransform,
   } = usePuzzleDesigner(products);
+
+  const {
+    isLoading: isUploadingImage,
+    error: uploadError,
+    handleFileSelect,
+    clearImage,
+  } = useImageUpload({
+    onImageLoaded: setImage,
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-10 pt-5 sm:px-6">
@@ -110,7 +122,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
         </>
       )}
 
-      {/* Paso 2: Editor de imagen (motor de recorte con carga diferida) */}
+      {/* Paso 2: Carga de foto y encuadre */}
       {state.activeStep === "photo" && (
         <section
           aria-labelledby="photo-editor-heading"
@@ -125,7 +137,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
                 id="photo-editor-heading"
                 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
               >
-                Encuadrá tu foto
+                Subí y encuadrá tu foto
               </h1>
               <p className="mt-1 text-sm text-ink-muted">
                 Puzzle de {selectedProduct.name} ·{" "}
@@ -143,13 +155,23 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             </button>
           </div>
 
-          <div className="rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5">
-            <PuzzleCropper
-              imageUrl={state.image?.objectUrl ?? null}
-              aspectRatio={effectiveAspectRatio}
-              transform={state.transform}
-              onTransformChange={updateTransform}
+          <div className="space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+            <PhotoUpload
+              image={state.image}
+              isLoading={isUploadingImage}
+              error={uploadError}
+              onFileSelect={handleFileSelect}
+              onClearImage={clearImage}
             />
+
+            {state.image && (
+              <PuzzleCropper
+                imageUrl={state.image.objectUrl}
+                aspectRatio={effectiveAspectRatio}
+                transform={state.transform}
+                onTransformChange={updateTransform}
+              />
+            )}
           </div>
         </section>
       )}

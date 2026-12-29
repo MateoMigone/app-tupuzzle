@@ -16,7 +16,7 @@
 
 ## Fase 2: Editor de imagen y gestos móviles
 - [x] Instalar e integrar la librería/motor de recorte y transformación de imagen en un componente cliente con carga diferida (`next/dynamic`, `ssr: false`).
-- [ ] Implementar carga de imagen desde dispositivo con validación de tipo/tamaño, manejo correcto de orientación EXIF y limpieza de `ObjectURL`.
+- [x] Implementar carga de imagen desde dispositivo con validación de tipo/tamaño, manejo correcto de orientación EXIF y limpieza de `ObjectURL`.
 - [ ] Implementar controles táctiles (`touch-action: none`, `select-none`) y botones accesibles (`>= 44x44px`) para arrastre, zoom y rotación.
 - [ ] Superponer la guía visual del troquel (SVG) y la leyenda discreta de "Vista previa ilustrativa".
 - [ ] Implementar cálculo reactivo de DPI efectivo sobre el área recortada real y mostrar alerta visual de baja resolución cuando esté por debajo de `minDpi`.
