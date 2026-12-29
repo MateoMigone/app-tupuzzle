@@ -1,5 +1,6 @@
 "use client";
 
+import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
 import { ProductSelector } from "@/components/product/ProductSelector";
 import { usePuzzleDesigner } from "@/hooks/usePuzzleDesigner";
 import { formatDimensionsCm } from "@/lib/geometry";
@@ -30,6 +31,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     selectProduct,
     setOrientation,
     setActiveStep,
+    updateTransform,
   } = usePuzzleDesigner(products);
 
   return (
@@ -39,7 +41,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
         <ol className="grid grid-cols-4 gap-2">
           {STEPS.map((step) => {
             const isCurrent = state.activeStep === step.id;
-            const isUnlocked = step.id === "product";
+            const isUnlocked = step.id === "product" || step.id === "photo";
 
             return (
               <li key={step.id}>
@@ -73,38 +75,84 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
       </nav>
 
       {/* Paso 1: Selector de tamaño y orientación */}
-      <ProductSelector
-        products={products}
-        selectedProduct={selectedProduct}
-        orientation={state.orientation}
-        effectiveDimensionsMm={effectiveDimensionsMm}
-        effectiveAspectRatio={effectiveAspectRatio}
-        onSelectProduct={selectProduct}
-        onChangeOrientation={setOrientation}
-      />
+      {state.activeStep === "product" && (
+        <>
+          <ProductSelector
+            products={products}
+            selectedProduct={selectedProduct}
+            orientation={state.orientation}
+            effectiveDimensionsMm={effectiveDimensionsMm}
+            effectiveAspectRatio={effectiveAspectRatio}
+            onSelectProduct={selectProduct}
+            onChangeOrientation={setOrientation}
+          />
 
-      {/* Resumen inferior listo para conectar el Paso 2 en Fase 2 */}
-      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
-            Configuración seleccionada
-          </p>
-          <p className="mt-0.5 text-sm font-bold text-ink">
-            Puzzle de {selectedProduct.name} ·{" "}
-            {state.orientation === "landscape" ? "Horizontal" : "Vertical"} (
-            {formatDimensionsCm(effectiveDimensionsMm)})
-          </p>
-        </div>
+          <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
+                Configuración seleccionada
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-ink">
+                Puzzle de {selectedProduct.name} ·{" "}
+                {state.orientation === "landscape" ? "Horizontal" : "Vertical"}{" "}
+                ({formatDimensionsCm(effectiveDimensionsMm)})
+              </p>
+            </div>
 
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          className="inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-xl bg-brand/45 px-5 text-sm font-semibold text-white"
+            <button
+              type="button"
+              onClick={() => setActiveStep("photo")}
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+            >
+              Continuar a subir foto
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* Paso 2: Editor de imagen (motor de recorte con carga diferida) */}
+      {state.activeStep === "photo" && (
+        <section
+          aria-labelledby="photo-editor-heading"
+          className="space-y-5"
         >
-          Subir foto (próximo en Fase 2)
-        </button>
-      </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-block rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+                Paso 2 de 4
+              </span>
+              <h1
+                id="photo-editor-heading"
+                className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+              >
+                Encuadrá tu foto
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Puzzle de {selectedProduct.name} ·{" "}
+                {state.orientation === "landscape" ? "Horizontal" : "Vertical"}{" "}
+                ({formatDimensionsCm(effectiveDimensionsMm)})
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveStep("product")}
+              className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+            >
+              Cambiar tamaño
+            </button>
+          </div>
+
+          <div className="rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+            <PuzzleCropper
+              imageUrl={state.image?.objectUrl ?? null}
+              aspectRatio={effectiveAspectRatio}
+              transform={state.transform}
+              onTransformChange={updateTransform}
+            />
+          </div>
+        </section>
+      )}
     </div>
   );
 }
