@@ -20,7 +20,7 @@ import type {
   ProductTemplate,
 } from "@/types/product";
 
-const AUTO_REDIRECT_SECONDS = 3;
+const AUTO_REDIRECT_SECONDS = 15;
 
 export interface SubmitOrderParams {
   readonly product: ProductTemplate;
@@ -38,6 +38,7 @@ export interface UseOrderSubmissionResult {
   readonly serverFieldErrors: Readonly<Record<string, string>> | undefined;
   readonly confirmedOrder: OrderSuccessResponse | null;
   readonly redirectCountdownSeconds: number | null;
+  readonly autoOpenBlocked: boolean;
   readonly submitOrder: (params: SubmitOrderParams) => Promise<void>;
   readonly redirectNow: () => void;
   readonly cancelAutoRedirect: () => void;
@@ -64,6 +65,7 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
   const [redirectCountdownSeconds, setRedirectCountdownSeconds] = useState<
     number | null
   >(null);
+  const [autoOpenBlocked, setAutoOpenBlocked] = useState(false);
 
   const inFlightRef = useRef(false);
   const redirectTimerRef = useRef<number | null>(null);
@@ -84,6 +86,7 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
   const cancelAutoRedirect = useCallback(() => {
     clearRedirectTimer();
     setRedirectCountdownSeconds(null);
+    setAutoOpenBlocked(false);
   }, [clearRedirectTimer]);
 
   const redirectNow = useCallback(() => {
@@ -92,14 +95,19 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
     }
     clearRedirectTimer();
     setRedirectCountdownSeconds(null);
-    // Siempre window.location.href (nunca window.open) para navegadores internos de Instagram/WhatsApp
-    window.location.href = confirmedOrder.tiendanubeCartUrl;
+    setAutoOpenBlocked(false);
+    window.open(
+      confirmedOrder.tiendanubeCartUrl,
+      "_blank",
+      "noopener,noreferrer",
+    );
   }, [clearRedirectTimer, confirmedOrder]);
 
   const resetConfirmation = useCallback(() => {
     clearRedirectTimer();
     setConfirmedOrder(null);
     setRedirectCountdownSeconds(null);
+    setAutoOpenBlocked(false);
     setSubmitError(null);
     setServerFieldErrors(undefined);
   }, [clearRedirectTimer]);
@@ -186,6 +194,7 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
         }
 
         setConfirmedOrder(payload);
+        setAutoOpenBlocked(false);
         setRedirectCountdownSeconds(AUTO_REDIRECT_SECONDS);
 
         const targetUrl = payload.tiendanubeCartUrl;
@@ -196,7 +205,14 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
           if (remaining <= 0) {
             clearRedirectTimer();
             setRedirectCountdownSeconds(0);
-            window.location.href = targetUrl;
+            const openedTab = window.open(
+              targetUrl,
+              "_blank",
+              "noopener,noreferrer",
+            );
+            if (!openedTab) {
+              setAutoOpenBlocked(true);
+            }
           } else {
             setRedirectCountdownSeconds(remaining);
           }
@@ -223,6 +239,7 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
     serverFieldErrors,
     confirmedOrder,
     redirectCountdownSeconds,
+    autoOpenBlocked,
     submitOrder,
     redirectNow,
     cancelAutoRedirect,

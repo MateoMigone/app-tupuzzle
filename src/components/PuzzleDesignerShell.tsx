@@ -63,8 +63,8 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     serverFieldErrors,
     confirmedOrder,
     redirectCountdownSeconds,
+    autoOpenBlocked,
     submitOrder,
-    redirectNow,
     cancelAutoRedirect,
   } = useOrderSubmission();
 
@@ -341,7 +341,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               order={confirmedOrder}
               productName={selectedProduct.name}
               redirectCountdownSeconds={redirectCountdownSeconds}
-              onRedirectNow={redirectNow}
+              autoOpenBlocked={autoOpenBlocked}
               onCancelAutoRedirect={cancelAutoRedirect}
             />
           ) : (
@@ -376,6 +376,8 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
                   ¿Preferís pagar por transferencia o tenés alguna duda?{" "}
                   <a
                     href={whatsappDirectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:text-brand-hover"
                   >
                     Escribinos por WhatsApp

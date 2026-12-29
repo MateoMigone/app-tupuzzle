@@ -7,7 +7,7 @@ export interface OrderConfirmationProps {
   readonly order: OrderSuccessResponse;
   readonly productName: string;
   readonly redirectCountdownSeconds: number | null;
-  readonly onRedirectNow: () => void;
+  readonly autoOpenBlocked: boolean;
   readonly onCancelAutoRedirect: () => void;
 }
 
@@ -15,7 +15,7 @@ export function OrderConfirmation({
   order,
   productName,
   redirectCountdownSeconds,
-  onRedirectNow,
+  autoOpenBlocked,
   onCancelAutoRedirect,
 }: OrderConfirmationProps) {
   const [copied, setCopied] = useState(false);
@@ -80,7 +80,7 @@ export function OrderConfirmation({
         </button>
       </div>
 
-      {/* Acción principal: redirección a Tiendanube vía window.location.href */}
+      {/* Acción principal: apertura de Tiendanube en nueva pestaña sin pisar la confirmación */}
       <div className="space-y-2.5 pt-1">
         {redirectCountdownSeconds !== null && redirectCountdownSeconds > 0 && (
           <p
@@ -88,7 +88,7 @@ export function OrderConfirmation({
             aria-live="polite"
             className="text-sm font-medium text-ink-muted"
           >
-            Te estamos llevando al carrito de Tiendanube en{" "}
+            Abriremos Tiendanube en una nueva pestaña en{" "}
             <span className="font-bold tabular-nums text-brand">
               {redirectCountdownSeconds} s
             </span>
@@ -96,13 +96,26 @@ export function OrderConfirmation({
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={onRedirectNow}
+        <a
+          href={order.tiendanubeCartUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onCancelAutoRedirect}
           className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-base font-semibold text-white transition-colors hover:bg-brand-hover"
         >
           Ir a pagar en Tiendanube ahora
-        </button>
+        </a>
+
+        {autoOpenBlocked && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-xs font-medium text-ink-muted"
+          >
+            Tu navegador bloqueó la apertura automática de la pestaña. Tocá el
+            botón de arriba para ir a Tiendanube.
+          </p>
+        )}
       </div>
 
       {/* Opción secundaria discreta: transferencia o dudas por WhatsApp */}
@@ -112,6 +125,8 @@ export function OrderConfirmation({
         </p>
         <a
           href={order.whatsappFallbackUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           onClick={onCancelAutoRedirect}
           className="mt-1.5 inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-brand underline decoration-brand/40 underline-offset-4 transition-colors hover:text-brand-hover"
         >

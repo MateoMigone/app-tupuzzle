@@ -98,7 +98,7 @@ export const PRODUCT_TEMPLATES: readonly ProductTemplate[] = [
     allowOrientationToggle: true,
     overlaySvgPath: "/assets/die-cuts/puzzle-35.svg",
     tiendanubeCartUrl:
-      "https://www.tupuzzle.com.ar/productos/puzzle-personalizado-35-piezas/?add-to-cart=placeholder-35",
+      "https://tupuzzleok.mitiendanube.com/productos/35-piezas-31-cm-x-23-cm/",
     customFields: DEFAULT_BOX_CUSTOM_FIELDS,
   },
   {
@@ -115,7 +115,7 @@ export const PRODUCT_TEMPLATES: readonly ProductTemplate[] = [
     allowOrientationToggle: true,
     overlaySvgPath: "/assets/die-cuts/puzzle-70.svg",
     tiendanubeCartUrl:
-      "https://www.tupuzzle.com.ar/productos/puzzle-personalizado-70-piezas/?add-to-cart=placeholder-70",
+      "https://tupuzzleok.mitiendanube.com/productos/70-piezas-46-cm-x-31-cm/",
     customFields: DEFAULT_BOX_CUSTOM_FIELDS,
   },
   {
@@ -132,7 +132,7 @@ export const PRODUCT_TEMPLATES: readonly ProductTemplate[] = [
     allowOrientationToggle: true,
     overlaySvgPath: "/assets/die-cuts/puzzle-120.svg",
     tiendanubeCartUrl:
-      "https://www.tupuzzle.com.ar/productos/puzzle-personalizado-120-piezas/?add-to-cart=placeholder-120",
+      "https://tupuzzleok.mitiendanube.com/productos/140-piezas-46-cm-x-31-cm/",
     customFields: DEFAULT_BOX_CUSTOM_FIELDS,
   },
   {
@@ -149,7 +149,7 @@ export const PRODUCT_TEMPLATES: readonly ProductTemplate[] = [
     allowOrientationToggle: true,
     overlaySvgPath: "/assets/die-cuts/puzzle-240.svg",
     tiendanubeCartUrl:
-      "https://www.tupuzzle.com.ar/productos/puzzle-personalizado-240-piezas/?add-to-cart=placeholder-240",
+      "https://tupuzzleok.mitiendanube.com/productos/250-piezas-46-cm-x-31-cm/",
     customFields: DEFAULT_BOX_CUSTOM_FIELDS,
   },
 ] as const;

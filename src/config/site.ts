@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   brandName: "Tu Puzzle",
   tagline: "Rompecabezas personalizados en caja de madera",
-  storeUrl: "https://www.tupuzzle.com.ar",
+  storeUrl: "https://tupuzzleok.mitiendanube.com/",
   /** Número de WhatsApp del taller en formato internacional sin + (placeholder editable vía env) */
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5491100000000",
   /** Límites estrictos de peso para respetar el tope de 4.5 MB de Vercel */
