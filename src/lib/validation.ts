@@ -111,3 +111,15 @@ export function validateCustomerInfo(
     },
   };
 }
+
+/**
+ * Verifica los primeros 3 bytes de un archivo binario para confirmar que sea JPEG real (`FF D8 FF`).
+ */
+export function isJpegMagicBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 3 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8 &&
+    bytes[2] === 0xff
+  );
+}
