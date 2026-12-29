@@ -3,6 +3,7 @@
 import { BoxCustomizationForm } from "@/components/box/BoxCustomizationForm";
 import { BoxLidPreview } from "@/components/box/BoxLidPreview";
 import { DownloadPreviewButton } from "@/components/checkout/DownloadPreviewButton";
+import { OrderCheckoutForm } from "@/components/checkout/OrderCheckoutForm";
 import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
@@ -63,7 +64,8 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             const isUnlocked =
               step.id === "product" ||
               step.id === "photo" ||
-              (step.id === "box" && state.image !== null);
+              ((step.id === "box" || step.id === "checkout") &&
+                state.image !== null);
 
             return (
               <li key={step.id}>
@@ -268,7 +270,62 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               transform={state.transform}
               box={state.box}
             />
+
+            <button
+              type="button"
+              onClick={() => setActiveStep("checkout")}
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+            >
+              Confirmar diseño e ir a pagar
+            </button>
           </div>
+        </section>
+      )}
+
+      {/* Paso 4: Datos del cliente y confirmación */}
+      {state.activeStep === "checkout" && (
+        <section
+          aria-labelledby="checkout-form-heading"
+          className="space-y-5"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-block rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+                Paso 4 de 4
+              </span>
+              <h1
+                id="checkout-form-heading"
+                className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+              >
+                Confirmá tu diseño
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Completá tus datos para generar tu código de diseño y pasar al
+                pago.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveStep("box")}
+              className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+            >
+              Volver a la caja
+            </button>
+          </div>
+
+          <OrderCheckoutForm
+            product={selectedProduct}
+            orientation={state.orientation}
+            effectiveDimensionsMm={effectiveDimensionsMm}
+            box={state.box}
+            resolutionStatus={resolutionStatus}
+            isSubmitting={false}
+            submitError={null}
+            onSubmit={() => {
+              // Se conecta a /api/orders y redirección a Tiendanube en los Checkboxes 5 y 6 de Fase 4
+            }}
+          />
         </section>
       )}
     </div>
