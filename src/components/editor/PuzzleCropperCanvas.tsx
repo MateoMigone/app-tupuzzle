@@ -1,13 +1,18 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import Cropper, { type Area, type Point, type Size } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { DieCutOverlay } from "@/components/editor/DieCutOverlay";
 import type { CropTransform } from "@/types/editor";
+import type { Orientation } from "@/types/product";
 
 export interface PuzzleCropperCanvasProps {
   readonly imageUrl: string;
   readonly aspectRatio: number;
+  readonly orientation: Orientation;
+  readonly overlaySvgPath?: string;
+  readonly showDieCut?: boolean;
   readonly transform: CropTransform;
   readonly minZoom?: number;
   readonly maxZoom?: number;
@@ -18,12 +23,17 @@ export interface PuzzleCropperCanvasProps {
 export default function PuzzleCropperCanvas({
   imageUrl,
   aspectRatio,
+  orientation,
+  overlaySvgPath,
+  showDieCut = true,
   transform,
   minZoom = 1,
   maxZoom = 4,
   onTransformChange,
   onCropSizeChange,
 }: PuzzleCropperCanvasProps) {
+  const [cropSize, setCropSize] = useState<Size | null>(null);
+
   const handleCropChange = useCallback(
     (location: Point) => {
       onTransformChange({ x: location.x, y: location.y });
@@ -59,6 +69,23 @@ export default function PuzzleCropperCanvas({
     [onTransformChange],
   );
 
+  const handleCropSizeChange = useCallback(
+    (nextSize: Size) => {
+      setCropSize((prev) => {
+        if (
+          prev &&
+          Math.abs(prev.width - nextSize.width) < 0.5 &&
+          Math.abs(prev.height - nextSize.height) < 0.5
+        ) {
+          return prev;
+        }
+        return nextSize;
+      });
+      onCropSizeChange?.(nextSize);
+    },
+    [onCropSizeChange],
+  );
+
   return (
     <div
       className="relative h-[min(58dvh,440px)] min-h-[280px] w-full overflow-hidden rounded-2xl bg-[#181411] touch-none select-none"
@@ -82,7 +109,7 @@ export default function PuzzleCropperCanvas({
         onRotationChange={handleRotationChange}
         onCropAreaChange={handleCropAreaUpdate}
         onCropComplete={handleCropAreaUpdate}
-        onCropSizeChange={onCropSizeChange}
+        onCropSizeChange={handleCropSizeChange}
         mediaProps={{
           draggable: false,
         }}
@@ -97,9 +124,19 @@ export default function PuzzleCropperCanvas({
         classes={{
           containerClassName: "touch-none select-none",
           mediaClassName: "select-none",
-          cropAreaClassName: "!border-2 !border-white/90 !shadow-[0_0_0_9999px_rgba(24,20,17,0.58)]",
+          cropAreaClassName:
+            "!border-2 !border-white/90 !shadow-[0_0_0_9999px_rgba(24,20,17,0.58)]",
         }}
       />
+
+      {showDieCut && overlaySvgPath && cropSize && (
+        <DieCutOverlay
+          svgPath={overlaySvgPath}
+          orientation={orientation}
+          cropWidth={cropSize.width}
+          cropHeight={cropSize.height}
+        />
+      )}
     </div>
   );
 }

@@ -170,6 +170,8 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
                 <PuzzleCropper
                   imageUrl={state.image.objectUrl}
                   aspectRatio={effectiveAspectRatio}
+                  orientation={state.orientation}
+                  overlaySvgPath={selectedProduct.overlaySvgPath}
                   transform={state.transform}
                   onTransformChange={updateTransform}
                 />
