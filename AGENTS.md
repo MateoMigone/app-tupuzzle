@@ -66,7 +66,7 @@ Actuás como un Senior Full-Stack Engineer y Arquitecto de Software. Tu priorida
 
 ## Flujo de Trabajo Obligatorio en Terminal
 1. **Planificación primero:** Ante una feature nueva, leé `docs/PRD.md` y `docs/TASKS.md`. Explicá brevemente qué archivos vas a crear o modificar antes de editar.
-2. **Cambios atómicos:** Resolvé una sola tarea de `docs/TASKS.md` por vez. No refactorices código no relacionado sin pedir permiso.
+2. **Cambios atómicos:** Resolvé una sola tarea de `docs/TASKS.md` por vez. No refactorices código no relacionado sin pedir permiso. Ejecutar máximo UNA tarea (checkbox) de docs/TASKS.md por turno y esperar confirmación explícita del usuario para continuar con la siguiente.
 3. **Autoverificación obligatoria:** Después de cada cambio relevante, ejecutá en terminal:
    - `npx tsc --noEmit` (chequeo estricto de TypeScript)
    - `npm run lint`

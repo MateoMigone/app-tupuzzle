@@ -5,12 +5,12 @@
 ---
 
 ## Fase 1: Setup y configuración de productos
-- [ ] Limpiar boilerplate inicial de Next.js y configurar paleta base, tipografías y layout principal *mobile-first* (`min-h-dvh`).
-- [ ] Crear tipos estrictos en `src/types/product.ts` (`ProductTemplate`, `BoxCustomization`, `OrderPayload`, `OrderResponse`, etc.).
-- [ ] Crear configuración inicial en `src/config/products.ts` con variantes de rompecabezas (medidas placeholder, `bleedMm`, `minDpi`, `tiendanubeCartUrl` y `customFields` con `allowedIcons`).
-- [ ] Agregar assets temporales (SVGs de troquel, foto placeholder de caja de madera y set inicial de íconos SVG monocromáticos).
-- [ ] Implementar componente selector de tamaño y orientación (horizontal/vertical) conectado al estado del editor.
-- [ ] Verificar build de Fase 1 (`npm run build`).
+- [x] Limpiar boilerplate inicial de Next.js y configurar paleta base, tipografías y layout principal *mobile-first* (`min-h-dvh`).
+- [x] Crear tipos estrictos en `src/types/product.ts` (`ProductTemplate`, `BoxCustomization`, `OrderPayload`, `OrderResponse`, etc.).
+- [x] Crear configuración inicial en `src/config/products.ts` con variantes de rompecabezas (medidas placeholder, `bleedMm`, `minDpi`, `tiendanubeCartUrl` y `customFields` con `allowedIcons`).
+- [x] Agregar assets temporales (SVGs de troquel, foto placeholder de caja de madera y set inicial de íconos SVG monocromáticos).
+- [x] Implementar componente selector de tamaño y orientación (horizontal/vertical) conectado al estado del editor.
+- [x] Verificar build de Fase 1 (`npm run build`).
 
 ---
 
