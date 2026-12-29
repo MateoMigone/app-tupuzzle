@@ -1,6 +1,10 @@
 import { getResolvedBoxFontFamily } from "@/config/fonts";
 import { SITE_CONFIG } from "@/config/site";
 import {
+  buildPrintExportAttempts,
+  evaluatePayloadBudget,
+} from "@/lib/export-budget";
+import {
   computeBleedExpandedCrop,
   computePrintOutputDimensions,
   formatDimensionsCm,
@@ -896,6 +900,132 @@ export async function renderPrintReadyCanvas({
     decoded.release();
     if (rotatedCanvas) {
       releaseCanvas(rotatedCanvas);
+    }
+  }
+}
+
+export class PayloadBudgetExceededError extends Error {
+  readonly totalBytes: number;
+  readonly maxBytes: number;
+
+  constructor(totalBytes: number, maxBytes: number) {
+    const maxMb = (maxBytes / (1024 * 1024)).toFixed(1);
+    super(
+      `La imagen final superó el límite máximo de envío (${maxMb} MB). Probá con otra foto o un recorte menos complejo.`,
+    );
+    this.name = "PayloadBudgetExceededError";
+    this.totalBytes = totalBytes;
+    this.maxBytes = maxBytes;
+  }
+}
+
+/**
+ * Exporta una captura ligera en JPEG de la tapa de la caja de madera (~60–150 KB)
+ * para adjuntar en el email al taller junto con el archivo de impresión.
+ */
+export async function exportBoxLidPreviewBlob(
+  product: ProductTemplate,
+  box: BoxCustomization,
+): Promise<Blob> {
+  const canvas = await renderBoxLidCanvas(product, box, 800, 600);
+  try {
+    return await canvasToBlob(canvas, "image/jpeg", 0.78);
+  } finally {
+    releaseCanvas(canvas);
+  }
+}
+
+export interface ExportOrderAssetsParams {
+  readonly product: ProductTemplate;
+  readonly orientation: Orientation;
+  readonly image: LoadedImageAsset;
+  readonly transform: CropTransform;
+  readonly box: BoxCustomization;
+  /** Límite máximo del payload total en cliente (por defecto 3.8 MB < 4.5 MB de Vercel) */
+  readonly maxPayloadBytes?: number;
+}
+
+export interface ExportedOrderAssets {
+  readonly printImage: Blob;
+  readonly boxPreviewImage: Blob;
+  readonly exportQuality: number;
+  readonly exportPixelDimensions: {
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly totalPayloadBytes: number;
+}
+
+/**
+ * Genera los binarios listos para enviar por `multipart/form-data` a `/api/orders`:
+ * 1. Captura ligera JPEG de la tapa de la caja (`boxPreviewImage`).
+ * 2. Foto final con sangrado y sin troquel en JPEG de alta calidad (`0.95` -> `0.92`)
+ *    con validación estricta de peso total (< 3.8 MB, margen seguro bajo los 4.5 MB de Vercel).
+ */
+export async function exportOrderAssets({
+  product,
+  orientation,
+  image,
+  transform,
+  box,
+  maxPayloadBytes = SITE_CONFIG.maxClientPayloadBytes,
+}: ExportOrderAssetsParams): Promise<ExportedOrderAssets> {
+  const boxPreviewImage = await exportBoxLidPreviewBlob(product, box);
+  const attempts = buildPrintExportAttempts(product.exportTargetDpi);
+
+  let currentCanvas: RenderedPrintCanvas | null = null;
+  let currentDpi: number | null = null;
+  let lastTotalBytes = boxPreviewImage.size;
+
+  try {
+    for (const attempt of attempts) {
+      // Reutilizamos el mismo Canvas cuando dos intentos consecutivos comparten DPI (ej. 0.95 -> 0.92 a 300 DPI)
+      if (!currentCanvas || currentDpi !== attempt.targetDpi) {
+        if (currentCanvas) {
+          releaseCanvas(currentCanvas.canvas);
+          currentCanvas = null;
+        }
+        currentCanvas = await renderPrintReadyCanvas({
+          product,
+          orientation,
+          image,
+          transform,
+          targetDpi: attempt.targetDpi,
+        });
+        currentDpi = attempt.targetDpi;
+      }
+
+      const printImage = await canvasToBlob(
+        currentCanvas.canvas,
+        "image/jpeg",
+        attempt.quality,
+      );
+
+      const budget = evaluatePayloadBudget(
+        printImage.size,
+        boxPreviewImage.size,
+        maxPayloadBytes,
+      );
+      lastTotalBytes = budget.totalBytes;
+
+      if (budget.fits) {
+        return {
+          printImage,
+          boxPreviewImage,
+          exportQuality: attempt.quality,
+          exportPixelDimensions: {
+            width: currentCanvas.width,
+            height: currentCanvas.height,
+          },
+          totalPayloadBytes: budget.totalBytes,
+        };
+      }
+    }
+
+    throw new PayloadBudgetExceededError(lastTotalBytes, maxPayloadBytes);
+  } finally {
+    if (currentCanvas) {
+      releaseCanvas(currentCanvas.canvas);
     }
   }
 }
