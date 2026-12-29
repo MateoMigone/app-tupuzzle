@@ -3,11 +3,21 @@
 import { useCallback, useMemo, useState } from "react";
 import { getDefaultProduct, getProductById } from "@/config/products";
 import {
+  calculateResolutionStatus,
+  estimateInitialResolutionStatus,
+} from "@/lib/dpi";
+import {
   getDimensionsWithBleedMm,
   getEffectiveAspectRatio,
   getEffectiveDimensionsMm,
 } from "@/lib/geometry";
-import type { CropTransform, DesignerStep, EditorState, LoadedImageAsset } from "@/types/editor";
+import type {
+  CropTransform,
+  DesignerStep,
+  EditorState,
+  LoadedImageAsset,
+  ResolutionStatus,
+} from "@/types/editor";
 import type {
   BoxCustomization,
   DimensionsMm,
@@ -49,6 +59,7 @@ export interface UsePuzzleDesignerResult {
   readonly effectiveDimensionsMm: DimensionsMm;
   readonly dimensionsWithBleedMm: DimensionsMm;
   readonly effectiveAspectRatio: number;
+  readonly resolutionStatus: ResolutionStatus | null;
   readonly selectProduct: (productId: string) => void;
   readonly setOrientation: (orientation: Orientation) => void;
   readonly setActiveStep: (step: DesignerStep) => void;
@@ -87,6 +98,30 @@ export function usePuzzleDesigner(
     () => getEffectiveAspectRatio(selectedProduct, state.orientation),
     [selectedProduct, state.orientation],
   );
+
+  const resolutionStatus = useMemo<ResolutionStatus | null>(() => {
+    if (!state.image) {
+      return null;
+    }
+    if (state.transform.croppedAreaPixels) {
+      return calculateResolutionStatus(
+        state.transform.croppedAreaPixels,
+        effectiveDimensionsMm,
+        selectedProduct.minDpi,
+      );
+    }
+    return estimateInitialResolutionStatus(
+      state.image.naturalWidth,
+      state.image.naturalHeight,
+      effectiveDimensionsMm,
+      selectedProduct.minDpi,
+    );
+  }, [
+    state.image,
+    state.transform.croppedAreaPixels,
+    effectiveDimensionsMm,
+    selectedProduct.minDpi,
+  ]);
 
   const selectProduct = useCallback(
     (productId: string) => {
@@ -198,6 +233,7 @@ export function usePuzzleDesigner(
     effectiveDimensionsMm,
     dimensionsWithBleedMm,
     effectiveAspectRatio,
+    resolutionStatus,
     selectProduct,
     setOrientation,
     setActiveStep,

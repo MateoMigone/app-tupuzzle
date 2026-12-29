@@ -3,6 +3,7 @@
 import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
+import { ResolutionWarning } from "@/components/editor/ResolutionWarning";
 import { ProductSelector } from "@/components/product/ProductSelector";
 import { useImageUpload } from "@/hooks/useImageUpload";
 import { usePuzzleDesigner } from "@/hooks/usePuzzleDesigner";
@@ -31,6 +32,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     selectedProduct,
     effectiveDimensionsMm,
     effectiveAspectRatio,
+    resolutionStatus,
     selectProduct,
     setOrientation,
     setActiveStep,
@@ -167,6 +169,10 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
 
             {state.image && (
               <>
+                <ResolutionWarning
+                  status={resolutionStatus}
+                  currentZoom={state.transform.zoom}
+                />
                 <PuzzleCropper
                   imageUrl={state.image.objectUrl}
                   aspectRatio={effectiveAspectRatio}

@@ -19,8 +19,8 @@
 - [x] Implementar carga de imagen desde dispositivo con validación de tipo/tamaño, manejo correcto de orientación EXIF y limpieza de `ObjectURL`.
 - [x] Implementar controles táctiles (`touch-action: none`, `select-none`) y botones accesibles (`>= 44x44px`) para arrastre, zoom y rotación.
 - [x] Superponer la guía visual del troquel (SVG) y la leyenda discreta de "Vista previa ilustrativa".
-- [ ] Implementar cálculo reactivo de DPI efectivo sobre el área recortada real y mostrar alerta visual de baja resolución cuando esté por debajo de `minDpi`.
-- [ ] Verificar build de Fase 2 (`npm run build`).
+- [x] Implementar cálculo reactivo de DPI efectivo sobre el área recortada real y mostrar alerta visual de baja resolución cuando esté por debajo de `minDpi`.
+- [x] Verificar build de Fase 2 (`npm run build`).
 
 ---
 
