@@ -1,5 +1,6 @@
 "use client";
 
+import { BoxCustomizationForm } from "@/components/box/BoxCustomizationForm";
 import { BoxLidPreview } from "@/components/box/BoxLidPreview";
 import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
@@ -39,6 +40,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     setActiveStep,
     setImage,
     updateTransform,
+    updateBox,
   } = usePuzzleDesigner(products);
 
   const {
@@ -250,15 +252,11 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               />
             </div>
 
-            <div className="rounded-3xl border border-dashed border-line bg-surface-muted/45 p-5 text-sm text-ink-muted">
-              <p className="font-semibold text-ink">
-                Controles de dedicatoria, tipografía e íconos
-              </p>
-              <p className="mt-1">
-                Próximos pasos de la Fase 3: frase con contador y filtro de
-                emojis, selector de tipografía e ícono monocromático opcional.
-              </p>
-            </div>
+            <BoxCustomizationForm
+              config={selectedProduct.customFields}
+              customization={state.box}
+              onChange={updateBox}
+            />
           </div>
         </section>
       )}
