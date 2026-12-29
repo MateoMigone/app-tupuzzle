@@ -1,7 +1,10 @@
 import { getResolvedBoxFontFamily } from "@/config/fonts";
 import { SITE_CONFIG } from "@/config/site";
 import {
+  computeBleedExpandedCrop,
+  computePrintOutputDimensions,
   formatDimensionsCm,
+  getDimensionsWithBleedMm,
   getEffectiveAspectRatio,
   getEffectiveDimensionsMm,
 } from "@/lib/geometry";
@@ -640,5 +643,259 @@ export async function generateWatermarkedPreviewBlob({
       releaseCanvas(boxCanvas);
     }
     releaseCanvas(mainCanvas);
+  }
+}
+
+export interface PrintCanvasParams {
+  readonly product: ProductTemplate;
+  readonly orientation: Orientation;
+  readonly image: LoadedImageAsset;
+  readonly transform: CropTransform;
+  /** Techo de DPI opcional (por defecto `product.exportTargetDpi`, ej. 300 DPI) */
+  readonly targetDpi?: number;
+}
+
+export interface RenderedPrintCanvas {
+  readonly canvas: HTMLCanvasElement;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Dibuja un rectángulo de recorte con sangrado (`bleedCrop`) desde una fuente ya rotada,
+ * completando por espejo (*mirror bleed*) cualquier borde faltante si el recorte toca
+ * el límite exacto de la fotografía original.
+ */
+function drawBleedRectWithMirrorFallback(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  source: CanvasImageSource,
+  sourceWidth: number,
+  sourceHeight: number,
+  bleedCrop: PixelCropArea,
+  outWidth: number,
+  outHeight: number,
+): void {
+  const scaleX = outWidth / bleedCrop.width;
+  const scaleY = outHeight / bleedCrop.height;
+
+  // Intersección real entre bleedCrop y los límites [0..sourceWidth, 0..sourceHeight]
+  const srcX0 = Math.max(0, bleedCrop.x);
+  const srcY0 = Math.max(0, bleedCrop.y);
+  const srcX1 = Math.min(sourceWidth, bleedCrop.x + bleedCrop.width);
+  const srcY1 = Math.min(sourceHeight, bleedCrop.y + bleedCrop.height);
+
+  const srcW = Math.max(1, srcX1 - srcX0);
+  const srcH = Math.max(1, srcY1 - srcY0);
+
+  const dstX0 = Math.max(0, Math.round((srcX0 - bleedCrop.x) * scaleX));
+  const dstY0 = Math.max(0, Math.round((srcY0 - bleedCrop.y) * scaleY));
+  const dstW = Math.min(outWidth - dstX0, Math.max(1, Math.round(srcW * scaleX)));
+  const dstH = Math.min(outHeight - dstY0, Math.max(1, Math.round(srcH * scaleY)));
+
+  // 1. Dibujar píxeles reales de la fotografía original
+  ctx.drawImage(source, srcX0, srcY0, srcW, srcH, dstX0, dstY0, dstW, dstH);
+
+  // 2. Mirror bleed horizontal (izquierda y derecha) solo si el bleed excedió la foto original
+  if (dstX0 > 0) {
+    const stripW = Math.min(dstX0, dstW);
+    ctx.save();
+    ctx.translate(dstX0, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(canvas, dstX0, dstY0, stripW, dstH, 0, dstY0, dstX0, dstH);
+    ctx.restore();
+  }
+
+  const dstX1 = dstX0 + dstW;
+  const rightGap = outWidth - dstX1;
+  if (rightGap > 0) {
+    const stripW = Math.min(rightGap, dstW);
+    ctx.save();
+    ctx.translate(dstX1, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(
+      canvas,
+      dstX1 - stripW,
+      dstY0,
+      stripW,
+      dstH,
+      -rightGap,
+      dstY0,
+      rightGap,
+      dstH,
+    );
+    ctx.restore();
+  }
+
+  // 3. Mirror bleed vertical (arriba y abajo, cubriendo también esquinas ya espejadas)
+  if (dstY0 > 0) {
+    const stripH = Math.min(dstY0, dstH);
+    ctx.save();
+    ctx.translate(0, dstY0);
+    ctx.scale(1, -1);
+    ctx.drawImage(canvas, 0, dstY0, outWidth, stripH, 0, 0, outWidth, dstY0);
+    ctx.restore();
+  }
+
+  const dstY1 = dstY0 + dstH;
+  const bottomGap = outHeight - dstY1;
+  if (bottomGap > 0) {
+    const stripH = Math.min(bottomGap, dstH);
+    ctx.save();
+    ctx.translate(0, dstY1);
+    ctx.scale(1, -1);
+    ctx.drawImage(
+      canvas,
+      0,
+      dstY1 - stripH,
+      outWidth,
+      stripH,
+      0,
+      -bottomGap,
+      outWidth,
+      bottomGap,
+    );
+    ctx.restore();
+  }
+}
+
+/**
+ * Renderiza el archivo final listo para impresión (Illustrator) directamente desde
+ * la imagen original sin comprimir, aplicando encuadre, zoom, rotación y sangrado (`bleedMm`),
+ * sin quemar jamás el troquel SVG ni marcas de agua.
+ *
+ * Quien invoque esta función es responsable de liberar el Canvas devuelto con `releaseCanvas`.
+ */
+export async function renderPrintReadyCanvas({
+  product,
+  orientation,
+  image,
+  transform,
+  targetDpi = product.exportTargetDpi,
+}: PrintCanvasParams): Promise<RenderedPrintCanvas> {
+  const effectiveDimsMm = getEffectiveDimensionsMm(product, orientation);
+  const bleedDimsMm = getDimensionsWithBleedMm(product, orientation);
+  const aspectRatio = getEffectiveAspectRatio(product, orientation);
+
+  const decoded = await decodeOrientedSourceImage(image);
+  let rotatedCanvas: HTMLCanvasElement | null = null;
+
+  try {
+    const normalizedRotation = ((transform.rotation % 360) + 360) % 360;
+    const rotatedBounds = getRotatedBoundingBox(
+      decoded.width,
+      decoded.height,
+      normalizedRotation,
+    );
+
+    const trimCrop: PixelCropArea =
+      transform.croppedAreaPixels ??
+      computeFallbackCoverCrop(
+        rotatedBounds.width,
+        rotatedBounds.height,
+        aspectRatio,
+      );
+
+    const bleedCrop = computeBleedExpandedCrop(
+      trimCrop,
+      effectiveDimsMm,
+      product.bleedMm,
+    );
+
+    const outputDims = computePrintOutputDimensions(
+      bleedCrop,
+      bleedDimsMm,
+      targetDpi,
+      SITE_CONFIG.maxCanvasAreaPx,
+    );
+
+    const printCanvas = document.createElement("canvas");
+    printCanvas.width = outputDims.width;
+    printCanvas.height = outputDims.height;
+
+    const ctx = printCanvas.getContext("2d");
+    if (!ctx) {
+      releaseCanvas(printCanvas);
+      throw new Error("No se pudo crear el Canvas de exportación para impresión.");
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, outputDims.width, outputDims.height);
+
+    if (normalizedRotation === 0) {
+      drawBleedRectWithMirrorFallback(
+        ctx,
+        printCanvas,
+        decoded.source,
+        decoded.width,
+        decoded.height,
+        bleedCrop,
+        outputDims.width,
+        outputDims.height,
+      );
+    } else {
+      const rotScale = Math.min(
+        1,
+        Math.sqrt(
+          SITE_CONFIG.maxCanvasAreaPx /
+            Math.max(1, rotatedBounds.width * rotatedBounds.height),
+        ),
+      );
+      const rotW = Math.max(1, Math.round(rotatedBounds.width * rotScale));
+      const rotH = Math.max(1, Math.round(rotatedBounds.height * rotScale));
+
+      rotatedCanvas = document.createElement("canvas");
+      rotatedCanvas.width = rotW;
+      rotatedCanvas.height = rotH;
+
+      const rCtx = rotatedCanvas.getContext("2d");
+      if (!rCtx) {
+        releaseCanvas(printCanvas);
+        throw new Error("No se pudo rotar la imagen original para impresión.");
+      }
+
+      rCtx.imageSmoothingEnabled = true;
+      rCtx.imageSmoothingQuality = "high";
+      rCtx.translate(rotW / 2, rotH / 2);
+      rCtx.rotate((normalizedRotation * Math.PI) / 180);
+      rCtx.drawImage(
+        decoded.source,
+        (-decoded.width * rotScale) / 2,
+        (-decoded.height * rotScale) / 2,
+        decoded.width * rotScale,
+        decoded.height * rotScale,
+      );
+
+      const scaledBleedCrop: PixelCropArea = {
+        x: bleedCrop.x * rotScale,
+        y: bleedCrop.y * rotScale,
+        width: bleedCrop.width * rotScale,
+        height: bleedCrop.height * rotScale,
+      };
+
+      drawBleedRectWithMirrorFallback(
+        ctx,
+        printCanvas,
+        rotatedCanvas,
+        rotW,
+        rotH,
+        scaledBleedCrop,
+        outputDims.width,
+        outputDims.height,
+      );
+    }
+
+    return {
+      canvas: printCanvas,
+      width: outputDims.width,
+      height: outputDims.height,
+    };
+  } finally {
+    decoded.release();
+    if (rotatedCanvas) {
+      releaseCanvas(rotatedCanvas);
+    }
   }
 }

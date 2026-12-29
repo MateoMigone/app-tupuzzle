@@ -34,7 +34,7 @@
 ---
 
 ## Fase 4: Exportación lista para impresión y envío de pedidos
-- [ ] Implementar motor de exportación en Canvas que procese la imagen original sin comprimir aplicando encuadre, zoom, rotación y sangrado (`bleedMm`), sin quemar el troquel SVG.
+- [x] Implementar motor de exportación en Canvas que procese la imagen original sin comprimir aplicando encuadre, zoom, rotación y sangrado (`bleedMm`), sin quemar el troquel SVG.
 - [ ] Exportar en JPEG de alta calidad (`0.92`–`0.95`) con validación cliente de peso máximo (< 4 MB) y captura ligera de la tapa de la caja.
 - [ ] Crear utilidad generadora del código de referencia `TP-DDMM-XXXX` (alfabeto seguro sin `O, 0, I, 1, L`).
 - [ ] Crear formulario de datos del cliente (Nombre, Email, WhatsApp, `@usuario` IG opcional) con validaciones claras en español y prevención de envíos duplicados.
