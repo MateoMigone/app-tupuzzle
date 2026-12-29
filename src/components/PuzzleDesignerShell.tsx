@@ -4,14 +4,17 @@ import { BoxCustomizationForm } from "@/components/box/BoxCustomizationForm";
 import { BoxLidPreview } from "@/components/box/BoxLidPreview";
 import { DownloadPreviewButton } from "@/components/checkout/DownloadPreviewButton";
 import { OrderCheckoutForm } from "@/components/checkout/OrderCheckoutForm";
+import { OrderConfirmation } from "@/components/checkout/OrderConfirmation";
 import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
 import { ResolutionWarning } from "@/components/editor/ResolutionWarning";
 import { ProductSelector } from "@/components/product/ProductSelector";
 import { useImageUpload } from "@/hooks/useImageUpload";
+import { useOrderSubmission } from "@/hooks/useOrderSubmission";
 import { usePuzzleDesigner } from "@/hooks/usePuzzleDesigner";
 import { formatDimensionsCm } from "@/lib/geometry";
+import { buildWhatsappOrderUrl } from "@/lib/whatsapp";
 import type { DesignerStep } from "@/types/editor";
 import type { ProductTemplate } from "@/types/product";
 
@@ -52,6 +55,23 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     clearImage,
   } = useImageUpload({
     onImageLoaded: setImage,
+  });
+
+  const {
+    isSubmitting,
+    submitError,
+    serverFieldErrors,
+    confirmedOrder,
+    redirectCountdownSeconds,
+    submitOrder,
+    redirectNow,
+    cancelAutoRedirect,
+  } = useOrderSubmission();
+
+  const whatsappDirectUrl = buildWhatsappOrderUrl({
+    referenceCode: confirmedOrder?.referenceCode ?? null,
+    product: selectedProduct,
+    orientation: state.orientation,
   });
 
   return (
@@ -305,27 +325,65 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveStep("box")}
-              className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
-            >
-              Volver a la caja
-            </button>
+            {!confirmedOrder && (
+              <button
+                type="button"
+                onClick={() => setActiveStep("box")}
+                className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+              >
+                Volver a la caja
+              </button>
+            )}
           </div>
 
-          <OrderCheckoutForm
-            product={selectedProduct}
-            orientation={state.orientation}
-            effectiveDimensionsMm={effectiveDimensionsMm}
-            box={state.box}
-            resolutionStatus={resolutionStatus}
-            isSubmitting={false}
-            submitError={null}
-            onSubmit={() => {
-              // Se conecta a /api/orders y redirección a Tiendanube en los Checkboxes 5 y 6 de Fase 4
-            }}
-          />
+          {confirmedOrder ? (
+            <OrderConfirmation
+              order={confirmedOrder}
+              productName={selectedProduct.name}
+              redirectCountdownSeconds={redirectCountdownSeconds}
+              onRedirectNow={redirectNow}
+              onCancelAutoRedirect={cancelAutoRedirect}
+            />
+          ) : (
+            <>
+              <OrderCheckoutForm
+                product={selectedProduct}
+                orientation={state.orientation}
+                effectiveDimensionsMm={effectiveDimensionsMm}
+                box={state.box}
+                resolutionStatus={resolutionStatus}
+                isSubmitting={isSubmitting}
+                submitError={submitError}
+                serverFieldErrors={serverFieldErrors}
+                onSubmit={async (customer) => {
+                  if (!state.image) {
+                    return;
+                  }
+                  await submitOrder({
+                    product: selectedProduct,
+                    orientation: state.orientation,
+                    image: state.image,
+                    transform: state.transform,
+                    box: state.box,
+                    resolutionStatus,
+                    customer,
+                  });
+                }}
+              />
+
+              <div className="rounded-2xl border border-line/80 bg-surface-muted/45 px-4 py-3 text-center">
+                <p className="text-xs leading-relaxed text-ink-muted sm:text-sm">
+                  ¿Preferís pagar por transferencia o tenés alguna duda?{" "}
+                  <a
+                    href={whatsappDirectUrl}
+                    className="inline-flex min-h-11 items-center font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:text-brand-hover"
+                  >
+                    Escribinos por WhatsApp
+                  </a>
+                </p>
+              </div>
+            </>
+          )}
         </section>
       )}
     </div>

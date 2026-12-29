@@ -39,8 +39,8 @@
 - [x] Crear utilidad generadora del código de referencia `TP-DDMM-XXXX` (alfabeto seguro sin `O, 0, I, 1, L`).
 - [x] Crear formulario de datos del cliente (Nombre, Email, WhatsApp, `@usuario` IG opcional) con validaciones claras en español y prevención de envíos duplicados.
 - [x] Implementar Route Handler `src/app/api/orders/route.ts` con validación estricta de payload/tamaño (códigos `400`, `413`, `500`), generación del código `TP-DDMM-XXXX` e integración con Resend hacia `tupuzzlefoto@gmail.com`.
-- [ ] Conectar el flujo final: envío de mail → confirmación con código `TP-DDMM-XXXX` + redirección automática vía `window.location.href` al `tiendanubeCartUrl` del producto, dejando visible la opción secundaria discreta de WhatsApp (con el código prearmado) para quienes prefieran transferir.
-- [ ] Verificar build de Fase 4 (`npm run build`).
+- [x] Conectar el flujo final: envío de mail → confirmación con código `TP-DDMM-XXXX` + redirección automática vía `window.location.href` al `tiendanubeCartUrl` del producto, dejando visible la opción secundaria discreta de WhatsApp (con el código prearmado) para quienes prefieran transferir.
+- [x] Verificar build de Fase 4 (`npm run build`).
 
 ---
 

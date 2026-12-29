@@ -1,0 +1,123 @@
+"use client";
+
+import { useState } from "react";
+import type { OrderSuccessResponse } from "@/types/product";
+
+export interface OrderConfirmationProps {
+  readonly order: OrderSuccessResponse;
+  readonly productName: string;
+  readonly redirectCountdownSeconds: number | null;
+  readonly onRedirectNow: () => void;
+  readonly onCancelAutoRedirect: () => void;
+}
+
+export function OrderConfirmation({
+  order,
+  productName,
+  redirectCountdownSeconds,
+  onRedirectNow,
+  onCancelAutoRedirect,
+}: OrderConfirmationProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyCode = async () => {
+    onCancelAutoRedirect();
+    try {
+      await navigator.clipboard.writeText(order.referenceCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-xl space-y-5 rounded-3xl border border-emerald-200 bg-surface p-5 text-center shadow-xs sm:p-7">
+      <div
+        aria-hidden="true"
+        className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          className="h-6 w-6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m5 13 4 4L19 7"
+          />
+        </svg>
+      </div>
+
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+          ¡Diseño enviado al taller!
+        </p>
+        <h2 className="text-2xl font-bold tracking-tight text-ink">
+          Tu código de diseño
+        </h2>
+        <p className="text-sm text-ink-muted">
+          Ya recibimos tu foto en alta calidad y la personalización de tu caja
+          para el puzzle de {productName}.
+        </p>
+      </div>
+
+      {/* Código TP-DDMM-XXXX */}
+      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-brand/25 bg-brand-soft/60 p-4 sm:flex-row">
+        <span className="font-mono text-2xl font-bold tracking-wider text-ink select-all">
+          {order.referenceCode}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => void handleCopyCode()}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-brand/50"
+        >
+          {copied ? "¡Copiado!" : "Copiar código"}
+        </button>
+      </div>
+
+      {/* Acción principal: redirección a Tiendanube vía window.location.href */}
+      <div className="space-y-2.5 pt-1">
+        {redirectCountdownSeconds !== null && redirectCountdownSeconds > 0 && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-sm font-medium text-ink-muted"
+          >
+            Te estamos llevando al carrito de Tiendanube en{" "}
+            <span className="font-bold tabular-nums text-brand">
+              {redirectCountdownSeconds} s
+            </span>
+            ...
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={onRedirectNow}
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-base font-semibold text-white transition-colors hover:bg-brand-hover"
+        >
+          Ir a pagar en Tiendanube ahora
+        </button>
+      </div>
+
+      {/* Opción secundaria discreta: transferencia o dudas por WhatsApp */}
+      <div className="border-t border-line pt-4">
+        <p className="text-xs leading-relaxed text-ink-muted">
+          ¿Preferís pagar por transferencia o tenés alguna duda?
+        </p>
+        <a
+          href={order.whatsappFallbackUrl}
+          onClick={onCancelAutoRedirect}
+          className="mt-1.5 inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-brand underline decoration-brand/40 underline-offset-4 transition-colors hover:text-brand-hover"
+        >
+          Escribinos por WhatsApp con tu código {order.referenceCode}
+        </a>
+      </div>
+    </div>
+  );
+}
