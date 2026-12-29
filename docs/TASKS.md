@@ -36,7 +36,7 @@
 ## Fase 4: Exportación lista para impresión y envío de pedidos
 - [x] Implementar motor de exportación en Canvas que procese la imagen original sin comprimir aplicando encuadre, zoom, rotación y sangrado (`bleedMm`), sin quemar el troquel SVG.
 - [x] Exportar en JPEG de alta calidad (`0.92`–`0.95`) con validación cliente de peso máximo (< 4 MB) y captura ligera de la tapa de la caja.
-- [ ] Crear utilidad generadora del código de referencia `TP-DDMM-XXXX` (alfabeto seguro sin `O, 0, I, 1, L`).
+- [x] Crear utilidad generadora del código de referencia `TP-DDMM-XXXX` (alfabeto seguro sin `O, 0, I, 1, L`).
 - [ ] Crear formulario de datos del cliente (Nombre, Email, WhatsApp, `@usuario` IG opcional) con validaciones claras en español y prevención de envíos duplicados.
 - [ ] Implementar Route Handler `src/app/api/orders/route.ts` con validación estricta de payload/tamaño (códigos `400`, `413`, `500`), generación del código `TP-DDMM-XXXX` e integración con Resend hacia `tupuzzlefoto@gmail.com`.
 - [ ] Conectar el flujo final: envío de mail → confirmación con código `TP-DDMM-XXXX` + redirección automática vía `window.location.href` al `tiendanubeCartUrl` del producto, dejando visible la opción secundaria discreta de WhatsApp (con el código prearmado) para quienes prefieran transferir.
