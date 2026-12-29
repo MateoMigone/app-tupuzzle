@@ -23,7 +23,19 @@ export function OrderConfirmation({
   const handleCopyCode = async () => {
     onCancelAutoRedirect();
     try {
-      await navigator.clipboard.writeText(order.referenceCode);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(order.referenceCode);
+      } else {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = order.referenceCode;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+      }
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -107,14 +119,26 @@ export function OrderConfirmation({
         </a>
 
         {autoOpenBlocked && (
-          <p
+          <div
             role="status"
             aria-live="polite"
-            className="text-xs font-medium text-ink-muted"
+            className="space-y-1 text-xs font-medium text-ink-muted"
           >
-            Tu navegador bloqueó la apertura automática de la pestaña. Tocá el
-            botón de arriba para ir a Tiendanube.
-          </p>
+            <p>
+              Tu navegador bloqueó la apertura automática de la pestaña. Tocá el
+              botón de arriba para ir a Tiendanube.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onCancelAutoRedirect();
+                window.location.href = order.tiendanubeCartUrl;
+              }}
+              className="inline-flex min-h-11 items-center justify-center px-3 font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:text-brand-hover"
+            >
+              O abrir en esta misma pestaña
+            </button>
+          </div>
         )}
       </div>
 

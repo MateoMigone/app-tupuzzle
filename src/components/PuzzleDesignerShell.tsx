@@ -75,7 +75,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-10 pt-5 sm:px-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6">
       {/* Navegación de pasos */}
       <nav aria-label="Pasos del diseñador" className="mb-6">
         <ol className="grid grid-cols-4 gap-2">

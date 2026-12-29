@@ -45,7 +45,7 @@
 ---
 
 ## Fase 5: Pulido, QA móvil y deploy
-- [ ] Revisar checklist completo de `mobile-qa`: viewport `dvh`, zonas táctiles `44x44px`, inputs `>= 16px`, estados de carga/error y `window.location.href` para navegadores internos de Instagram/WhatsApp.
+- [x] Revisar checklist completo de `mobile-qa`: viewport `dvh`, zonas táctiles `44x44px`, inputs `>= 16px`, estados de carga/error y `window.location.href` para navegadores internos de Instagram/WhatsApp.
 - [ ] Probar flujo end-to-end en entorno local con imágenes pesadas, fotos verticales de celular y simulación de errores de red.
 - [ ] Configurar variables de entorno (`RESEND_API_KEY`, `ORDER_DESTINATION_EMAIL`, etc.) y crear `.env.example`.
 - [ ] Ejecutar verificación final de terminal (`npx tsc --noEmit`, `npm run lint`, `npm run build`) y desplegar en Vercel.

@@ -116,7 +116,7 @@ export function EditorControls({
             value={transform.zoom}
             onChange={handleZoomSlider}
             aria-label="Nivel de zoom"
-            className="h-6 w-full cursor-pointer accent-brand"
+            className="h-11 w-full cursor-pointer touch-pan-x accent-brand"
           />
         </div>
 
