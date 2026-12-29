@@ -1,5 +1,6 @@
 "use client";
 
+import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
 import { ProductSelector } from "@/components/product/ProductSelector";
@@ -165,12 +166,18 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             />
 
             {state.image && (
-              <PuzzleCropper
-                imageUrl={state.image.objectUrl}
-                aspectRatio={effectiveAspectRatio}
-                transform={state.transform}
-                onTransformChange={updateTransform}
-              />
+              <>
+                <PuzzleCropper
+                  imageUrl={state.image.objectUrl}
+                  aspectRatio={effectiveAspectRatio}
+                  transform={state.transform}
+                  onTransformChange={updateTransform}
+                />
+                <EditorControls
+                  transform={state.transform}
+                  onTransformChange={updateTransform}
+                />
+              </>
             )}
           </div>
         </section>

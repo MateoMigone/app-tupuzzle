@@ -83,8 +83,20 @@ export default function PuzzleCropperCanvas({
         onCropAreaChange={handleCropAreaUpdate}
         onCropComplete={handleCropAreaUpdate}
         onCropSizeChange={onCropSizeChange}
+        mediaProps={{
+          draggable: false,
+        }}
+        cropperProps={{
+          "aria-label": "Encuadre de foto con gestos táctiles",
+          style: {
+            touchAction: "none",
+            userSelect: "none",
+            WebkitUserSelect: "none",
+          },
+        }}
         classes={{
           containerClassName: "touch-none select-none",
+          mediaClassName: "select-none",
           cropAreaClassName: "!border-2 !border-white/90 !shadow-[0_0_0_9999px_rgba(24,20,17,0.58)]",
         }}
       />
