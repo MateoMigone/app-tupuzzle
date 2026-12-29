@@ -2,6 +2,7 @@
 
 import { BoxCustomizationForm } from "@/components/box/BoxCustomizationForm";
 import { BoxLidPreview } from "@/components/box/BoxLidPreview";
+import { DownloadPreviewButton } from "@/components/checkout/DownloadPreviewButton";
 import { EditorControls } from "@/components/editor/EditorControls";
 import { PhotoUpload } from "@/components/editor/PhotoUpload";
 import { PuzzleCropper } from "@/components/editor/PuzzleCropper";
@@ -256,6 +257,16 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               config={selectedProduct.customFields}
               customization={state.box}
               onChange={updateBox}
+            />
+          </div>
+
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <DownloadPreviewButton
+              product={selectedProduct}
+              orientation={state.orientation}
+              image={state.image}
+              transform={state.transform}
+              box={state.box}
             />
           </div>
         </section>

@@ -28,8 +28,8 @@
 - [x] Crear componente de vista previa de la tapa de la caja de madera con imagen frontal de fondo y efecto de texto integrado (`mix-blend-mode: multiply`).
 - [x] Implementar input de frase/nombre/fecha con `font-size >= 16px`, contador de caracteres en vivo y filtro/bloqueo de emojis nativos del teclado.
 - [x] Implementar selector de tipografías permitidas y galería cerrada de íconos SVG monocromáticos (`allowedIcons`) con posición fija (arriba/abajo del texto).
-- [ ] Implementar generación de vista previa descargable con marca de agua de Tu Puzzle ("Descargar vista previa" sin enviar mail).
-- [ ] Verificar build de Fase 3 (`npm run build`).
+- [x] Implementar generación de vista previa descargable con marca de agua de Tu Puzzle ("Descargar vista previa" sin enviar mail).
+- [x] Verificar build de Fase 3 (`npm run build`).
 
 ---
 
