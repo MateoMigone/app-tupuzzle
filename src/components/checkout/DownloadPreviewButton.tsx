@@ -71,13 +71,13 @@ export function DownloadPreviewButton({
         type="button"
         disabled={!image || isGenerating}
         onClick={() => void handleDownload()}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/50 hover:bg-brand-soft/45 disabled:cursor-not-allowed disabled:opacity-55 sm:w-auto"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink/50 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-55 sm:w-auto"
       >
         {isGenerating ? (
           <>
             <span
               aria-hidden="true"
-              className="h-4 w-4 animate-spin rounded-full border-2 border-brand/35 border-t-brand"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink"
             />
             Generando vista previa...
           </>

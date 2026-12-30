@@ -30,11 +30,13 @@ export function BoxLidPreview({
   const trimmedText = customization.text.trim();
   const hasContent = trimmedText.length > 0 || selectedIcon !== null;
   const displayText = trimmedText.length > 0 ? trimmedText : config.placeholder;
-  const isLongText = displayText.length > 26;
+  const isLongText = displayText.length > 24;
 
   const resolvedFontFamily = selectedFont
     ? getResolvedBoxFontFamily(selectedFont)
     : undefined;
+
+  const { leftPct, topPct, widthPct, heightPct } = config.engravingSafeZone;
 
   const iconElement = selectedIcon ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -44,8 +46,8 @@ export function BoxLidPreview({
       draggable={false}
       className={
         compact
-          ? "h-5 w-5 shrink-0 opacity-85 mix-blend-multiply select-none"
-          : "h-9 w-9 shrink-0 opacity-85 mix-blend-multiply select-none sm:h-11 sm:w-11"
+          ? "h-4 w-4 shrink-0 opacity-85 mix-blend-multiply select-none"
+          : "h-7 w-7 shrink-0 opacity-85 mix-blend-multiply select-none sm:h-9 sm:w-9"
       }
     />
   ) : null;
@@ -53,23 +55,30 @@ export function BoxLidPreview({
   return (
     <div className="space-y-2.5">
       <div
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-surface-muted shadow-xs select-none"
+        className="relative mx-auto w-full max-w-[460px] overflow-hidden rounded-2xl border border-line bg-surface-muted shadow-xs select-none"
+        style={{ aspectRatio: String(config.boxAspectRatio) }}
         aria-label="Vista previa en vivo de la tapa de la caja de madera"
       >
-        {/* Foto frontal limpia de la tapa de madera */}
+        {/* Tapa frontal de madera (proporción real 1:1 con corazón y logo Tu Puzzle) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={config.boxBackgroundImagePath}
-          alt="Tapa de caja de madera natural"
+          alt="Tapa de caja de madera Tu Puzzle"
           draggable={false}
           className="pointer-events-none h-full w-full object-cover select-none"
         />
 
-        {/* Área segura de grabado/impresión con integración sobre la veta */}
+        {/* Área segura de grabado (zona superior izquierda libre de onda, corazón y logo) */}
         <div
-          className={`pointer-events-none absolute inset-[16%] flex flex-col items-center justify-center px-3 text-center ${
-            compact ? "gap-1.5" : "gap-2.5 sm:gap-3"
+          className={`pointer-events-none absolute flex flex-col items-center justify-center px-2 text-center ${
+            compact ? "gap-1" : "gap-1.5 sm:gap-2"
           }`}
+          style={{
+            left: `${leftPct}%`,
+            top: `${topPct}%`,
+            width: `${widthPct}%`,
+            height: `${heightPct}%`,
+          }}
         >
           {customization.iconPosition === "top" && iconElement}
 
@@ -79,11 +88,11 @@ export function BoxLidPreview({
             } ${
               compact
                 ? isLongText
-                  ? "text-xs sm:text-sm"
-                  : "text-sm sm:text-base"
+                  ? "text-[9px] sm:text-[10px]"
+                  : "text-[10px] sm:text-xs"
                 : isLongText
-                  ? "text-lg sm:text-xl md:text-2xl"
-                  : "text-xl sm:text-2xl md:text-3xl"
+                  ? "text-sm sm:text-base md:text-lg"
+                  : "text-base sm:text-lg md:text-xl"
             }`}
             style={{
               fontFamily: resolvedFontFamily,
@@ -98,7 +107,7 @@ export function BoxLidPreview({
 
         {/* Etiqueta discreta del estado de personalización */}
         {!compact && (
-          <div className="pointer-events-none absolute bottom-2.5 right-2.5">
+          <div className="pointer-events-none absolute bottom-2.5 left-2.5">
             <span className="rounded-full bg-ink/70 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
               {hasContent ? "Tapa personalizada" : "Sin dedicatoria aún"}
             </span>

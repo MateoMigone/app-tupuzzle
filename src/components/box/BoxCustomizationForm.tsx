@@ -99,7 +99,7 @@ export function BoxCustomizationForm({
             placeholder={config.placeholder}
             autoComplete="off"
             aria-describedby={helperId}
-            className="min-h-12 w-full rounded-xl border border-line bg-canvas px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"
+            className="min-h-12 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
           />
 
           {currentLength > 0 && (
@@ -107,7 +107,7 @@ export function BoxCustomizationForm({
               type="button"
               onClick={handleClearText}
               aria-label="Borrar texto de la caja"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas px-3.5 text-sm font-semibold text-ink-muted transition-colors hover:border-brand/45 hover:text-ink"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg border border-line bg-surface px-3.5 text-sm font-semibold text-ink-muted transition-colors hover:border-ink/45 hover:text-ink"
             >
               Borrar
             </button>
@@ -150,10 +150,10 @@ export function BoxCustomizationForm({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => onChange({ fontId: font.id })}
-                className={`flex min-h-14 flex-col items-center justify-center rounded-xl border px-3 py-2 text-center transition-all ${
+                className={`flex min-h-14 flex-col items-center justify-center rounded-lg border px-3 py-2 text-center transition-all ${
                   isSelected
-                    ? "border-brand bg-brand-soft/75 text-ink ring-2 ring-brand/25"
-                    : "border-line bg-canvas text-ink hover:border-brand/45"
+                    ? "border-ink bg-surface-muted/60 text-ink ring-2 ring-cta"
+                    : "border-line bg-surface text-ink hover:border-ink/40"
                 }`}
               >
                 <span
@@ -199,10 +199,10 @@ export function BoxCustomizationForm({
             role="radio"
             aria-checked={customization.iconId === null}
             onClick={() => onChange({ iconId: null })}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition-all ${
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-semibold transition-all ${
               customization.iconId === null
-                ? "border-brand bg-brand-soft/75 text-brand ring-2 ring-brand/25"
-                : "border-line bg-canvas text-ink-muted hover:border-brand/45 hover:text-ink"
+                ? "border-ink bg-surface-muted/60 text-ink ring-2 ring-cta"
+                : "border-line bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
             }`}
           >
             <span
@@ -224,10 +224,10 @@ export function BoxCustomizationForm({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => onChange({ iconId: icon.id })}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition-all ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-semibold transition-all ${
                   isSelected
-                    ? "border-brand bg-brand-soft/75 text-ink ring-2 ring-brand/25"
-                    : "border-line bg-canvas text-ink-muted hover:border-brand/45 hover:text-ink"
+                    ? "border-ink bg-surface-muted/60 text-ink ring-2 ring-cta"
+                    : "border-line bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -266,10 +266,10 @@ export function BoxCustomizationForm({
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => onChange({ iconPosition: position })}
-                      className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-xs font-semibold transition-colors sm:text-sm ${
+                      className={`inline-flex min-h-11 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition-colors sm:text-sm ${
                         isSelected
-                          ? "border-brand bg-brand text-white"
-                          : "border-line bg-canvas text-ink hover:border-brand/45"
+                          ? "border-ink bg-ink text-white"
+                          : "border-line bg-surface text-ink hover:border-ink/45"
                       }`}
                     >
                       {POSITION_LABELS[position]}

@@ -77,7 +77,7 @@ export function EditorControls({
 
   return (
     <div
-      className="space-y-3 rounded-2xl border border-line bg-canvas p-3.5 sm:p-4"
+      className="space-y-3 rounded-xl border border-line bg-surface-muted/65 p-3.5 sm:p-4"
       aria-label="Controles de encuadre, zoom y rotación"
     >
       {/* Guía breve de gestos táctiles */}
@@ -93,7 +93,7 @@ export function EditorControls({
           aria-label="Alejar foto"
           disabled={transform.zoom <= minZoom}
           onClick={handleZoomOut}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-lg font-bold text-ink transition-colors hover:border-brand/50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-ink transition-colors hover:border-ink/45 disabled:cursor-not-allowed disabled:opacity-45"
         >
           −
         </button>
@@ -125,7 +125,7 @@ export function EditorControls({
           aria-label="Acercar foto"
           disabled={transform.zoom >= maxZoom}
           onClick={handleZoomIn}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-lg font-bold text-ink transition-colors hover:border-brand/50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-ink transition-colors hover:border-ink/45 disabled:cursor-not-allowed disabled:opacity-45"
         >
           +
         </button>
@@ -137,7 +137,7 @@ export function EditorControls({
           type="button"
           onClick={handleRotateLeft}
           aria-label="Rotar 90 grados a la izquierda"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand/50 sm:text-sm"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:border-ink/45 sm:text-sm"
         >
           <svg
             aria-hidden="true"
@@ -160,7 +160,7 @@ export function EditorControls({
           type="button"
           onClick={handleRotateRight}
           aria-label="Rotar 90 grados a la derecha"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand/50 sm:text-sm"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:border-ink/45 sm:text-sm"
         >
           <svg
             aria-hidden="true"
@@ -184,7 +184,7 @@ export function EditorControls({
           onClick={handleReset}
           disabled={isAtDefault}
           aria-label="Centrar y restablecer encuadre"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-xs font-semibold text-ink-muted transition-colors hover:border-brand/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink-muted transition-colors hover:border-ink/45 hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
         >
           <span>Centrar</span>
           {normalizedRotation !== 0 && (

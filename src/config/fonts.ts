@@ -1,13 +1,13 @@
 import {
   Courier_Prime,
   Dancing_Script,
+  Jost,
   Montserrat,
   Playfair_Display,
-  Plus_Jakarta_Sans,
 } from "next/font/google";
 import type { BoxFontOption } from "@/types/product";
 
-export const uiSansFont = Plus_Jakarta_Sans({
+export const uiSansFont = Jost({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui-sans",

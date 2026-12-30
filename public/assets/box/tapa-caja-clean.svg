@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 644" width="650" height="644" role="img" aria-label="Tapa de caja de madera Tu Puzzle">
+  <defs>
+    <!-- Acabado MDF crema/marfil mate fiel a la foto real -->
+    <linearGradient id="lidBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECE8E0"/>
+      <stop offset="50%" stop-color="#E2DDD3"/>
+      <stop offset="100%" stop-color="#D5CFC3"/>
+    </linearGradient>
+    <linearGradient id="lidSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#6B5A48" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="woodTab" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5B3D28"/>
+      <stop offset="100%" stop-color="#332014"/>
+    </linearGradient>
+    <filter id="lidShadow" x="-6%" y="-6%" width="112%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#2A1D12" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Fondo neutro limpio (sin piso ni distracciones) -->
+  <rect width="650" height="644" fill="#F2ECE3"/>
+
+  <!-- Tapa centrada con margen para las 4 trabas de madera oscura -->
+  <g transform="translate(15.5, 16)" filter="url(#lidShadow)">
+    <!-- 4 trabas esquineras de madera oscura (como en tapa-caja.jpeg) -->
+    <rect x="-6" y="-2" width="60" height="14" rx="4" fill="url(#woodTab)"/>
+    <rect x="564.96" y="-2" width="60" height="14" rx="4" fill="url(#woodTab)"/>
+    <rect x="-6" y="599.87" width="60" height="14" rx="4" fill="url(#woodTab)"/>
+    <rect x="564.96" y="599.87" width="60" height="14" rx="4" fill="url(#woodTab)"/>
+
+    <!-- Polígono exacto de la tapa (desde Tapa Caja para frases.svg) -->
+    <polygon
+      points=".5 .5 10.45 .5 10.45 15.38 55.43 15.38 55.43 .5 563.53 .5 563.53 15.38 608.51 15.38 608.51 .5 618.46 .5 618.46 611.37 608.51 611.37 608.51 596.49 563.53 596.49 563.53 611.37 55.43 611.37 55.43 596.49 10.45 596.49 10.45 611.37 .5 611.37 .5 .5"
+      fill="url(#lidBase)"
+      stroke="#B9B0A1"
+      stroke-width="1.4"
+      stroke-linejoin="round"
+    />
+    <polygon
+      points=".5 .5 10.45 .5 10.45 15.38 55.43 15.38 55.43 .5 563.53 .5 563.53 15.38 608.51 15.38 608.51 .5 618.46 .5 618.46 611.37 608.51 611.37 608.51 596.49 563.53 596.49 563.53 611.37 55.43 611.37 55.43 596.49 10.45 596.49 10.45 611.37 .5 611.37 .5 .5"
+      fill="url(#lidSheen)"
+    />
+
+    <!-- Trazado láser exacto de la onda y corazón central (desde Tapa Caja para frases.svg) -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Onda superior e inferior + arco superior izquierdo/derecho del corazón -->
+      <path d="M256.7,344.77c-13.97-15.68-25.29-32.39-30.53-48.91-9.05-26.64,3.54-55.22,28.64-66.63,24.99-11.37,54.5-2.38,69.2,22.31" stroke="#241E19" stroke-width="1.9"/>
+      <path d="M389.24,227.44c-24.53-9.97-50.94-.09-65.24,23.93" stroke="#241E19" stroke-width="1.9"/>
+      <path d="M256.7,344.77c-90.27,81.57-117.64,116.82-121.41,164.13-3.38,42.36,13.4,78.8,27.63,102.47" stroke="#241E19" stroke-width="1.8"/>
+      <path d="M460.67.5c12.49,22.4,26.3,55.63,22.93,93.92-3.97,45.1-31.26,76.42-94.36,133.02" stroke="#241E19" stroke-width="1.8"/>
+
+      <!-- Contorno doble calado del corazón (en la foto real se ve como doble surco fino) -->
+      <path d="M324.03,404.21c-19.07-13.22-46.41-34.1-68.39-58.5l2.14-1.89c21.8,24.19,48.95,44.93,67.9,58.06l-1.65,2.32Z" stroke="#2F261F" stroke-width="1.2"/>
+      <path d="M390.57,226.74c.98.39,2.5,1.01,4.26,1.87,13.73,6.76,21.01,17.66,22.35,19.72,2.2,3.4,4.04,7.05,5.46,10.92,4.95,13.42,4.48,28.18-1.32,41.56-15.82,39.42-61.7,77.98-97.4,103.39l-1.67-2.3c35.39-25.18,80.84-63.35,96.42-102.17,11.28-26.05.25-56.16-25.12-68.58-2.89-1.42-6.08-2.53-6.08-2.53l3.09-1.88Z" stroke="#2F261F" stroke-width="1.2"/>
+    </g>
+
+    <!-- Logo grabado "tu puzzle" en esquina inferior derecha (fiel a tapa-caja.jpeg) -->
+    <g transform="translate(465, 512)" fill="#624933" opacity="0.92">
+      <!-- Palabra "tu" vertical a la izquierda -->
+      <text
+        x="16"
+        y="72"
+        transform="rotate(-90 16 72)"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="18"
+        font-weight="700"
+        letter-spacing="1"
+      >tu</text>
+      <!-- Pieza de rompecabezas con recorte de la "p" -->
+      <path d="M26 22 H47 C47 16 44 13 44 9 C44 4 49 0 55 0 C61 0 66 4 66 9 C66 13 63 16 63 22 H84 V44 H77 C72 44 68 48 68 53 C68 58 72 62 77 62 H84 V80 H26 V60 H34 C40 60 44 55 44 49 C44 43 40 38 34 38 H26 Z"/>
+      <!-- Palabra "uzzle" -->
+      <text
+        x="52"
+        y="63"
+        fill="#E0DBD0"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="25"
+        font-weight="800"
+      >u</text>
+      <text
+        x="68"
+        y="63"
+        fill="#624933"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="25"
+        font-weight="800"
+        letter-spacing="-0.5"
+      >zzle</text>
+    </g>
+  </g>
+</svg>

@@ -12,6 +12,7 @@ export interface PuzzleCropperCanvasProps {
   readonly aspectRatio: number;
   readonly orientation: Orientation;
   readonly overlaySvgPath?: string;
+  readonly overlayNativeOrientation?: Orientation;
   readonly showDieCut?: boolean;
   readonly transform: CropTransform;
   readonly minZoom?: number;
@@ -25,6 +26,7 @@ export default function PuzzleCropperCanvas({
   aspectRatio,
   orientation,
   overlaySvgPath,
+  overlayNativeOrientation,
   showDieCut = true,
   transform,
   minZoom = 1,
@@ -140,6 +142,7 @@ export default function PuzzleCropperCanvas({
         <DieCutOverlay
           svgPath={overlaySvgPath}
           orientation={orientation}
+          nativeOrientation={overlayNativeOrientation}
           cropWidth={cropSize.width}
           cropHeight={cropSize.height}
         />

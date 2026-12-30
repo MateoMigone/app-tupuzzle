@@ -28,6 +28,27 @@ export function ProductSelector({
   onChangeOrientation,
 }: ProductSelectorProps) {
   const isPortrait = orientation === "portrait";
+  const nativeOverlayOrientation =
+    selectedProduct.overlayNativeOrientation ?? "landscape";
+  const shouldRotateOverlay = orientation !== nativeOverlayOrientation;
+
+  // Si el contenedor es landscape y el SVG es portrait (o viceversa),
+  // intercambiamos ancho/alto porcentuales para que al rotar 90° calce 1:1.
+  const rotatedOverlayStyle = shouldRotateOverlay
+    ? isPortrait
+      ? {
+          width: `calc(100% * ${selectedProduct.aspectRatio})`,
+          height: `calc(100% / ${selectedProduct.aspectRatio})`,
+          maxWidth: "none",
+          maxHeight: "none",
+        }
+      : {
+          width: `calc(100% / ${selectedProduct.aspectRatio})`,
+          height: `calc(100% * ${selectedProduct.aspectRatio})`,
+          maxWidth: "none",
+          maxHeight: "none",
+        }
+    : undefined;
 
   return (
     <section
@@ -69,10 +90,10 @@ export function ProductSelector({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => onSelectProduct(product.id)}
-                className={`group flex min-h-20 w-full flex-col items-start justify-between rounded-2xl border p-4 text-left transition-all ${
+                className={`group flex min-h-20 w-full flex-col items-start justify-between rounded-xl border p-4 text-left transition-all ${
                   isSelected
-                    ? "border-brand bg-brand-soft/65 ring-2 ring-brand/25"
-                    : "border-line bg-surface hover:border-brand/45 hover:bg-surface-muted/40"
+                    ? "border-ink bg-surface-muted/55 ring-2 ring-cta"
+                    : "border-line bg-surface hover:border-ink/40 hover:bg-surface-muted/35"
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
@@ -80,9 +101,9 @@ export function ProductSelector({
                     {product.name}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${
                       isSelected
-                        ? "bg-brand text-white"
+                        ? "bg-cta text-ink"
                         : "bg-surface-muted text-ink-muted"
                     }`}
                   >
@@ -113,17 +134,17 @@ export function ProductSelector({
                 role="radio"
                 aria-checked={orientation === "landscape"}
                 onClick={() => onChangeOrientation("landscape")}
-                className={`flex min-h-12 items-center justify-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${
+                className={`flex min-h-12 items-center justify-center gap-2.5 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-all ${
                   orientation === "landscape"
-                    ? "border-brand bg-brand text-white shadow-xs"
-                    : "border-line bg-surface text-ink hover:border-brand/45"
+                    ? "border-ink bg-ink text-white shadow-xs"
+                    : "border-line bg-surface text-ink hover:border-ink/45"
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`inline-block h-4 w-6 rounded-[3px] border-2 ${
                     orientation === "landscape"
-                      ? "border-white"
+                      ? "border-cta"
                       : "border-ink-muted"
                   }`}
                 />
@@ -135,17 +156,17 @@ export function ProductSelector({
                 role="radio"
                 aria-checked={orientation === "portrait"}
                 onClick={() => onChangeOrientation("portrait")}
-                className={`flex min-h-12 items-center justify-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${
+                className={`flex min-h-12 items-center justify-center gap-2.5 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-all ${
                   orientation === "portrait"
-                    ? "border-brand bg-brand text-white shadow-xs"
-                    : "border-line bg-surface text-ink hover:border-brand/45"
+                    ? "border-ink bg-ink text-white shadow-xs"
+                    : "border-line bg-surface text-ink hover:border-ink/45"
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`inline-block h-6 w-4 rounded-[3px] border-2 ${
                     orientation === "portrait"
-                      ? "border-white"
+                      ? "border-cta"
                       : "border-ink-muted"
                   }`}
                 />
@@ -168,15 +189,14 @@ export function ProductSelector({
           </span>
         </div>
 
-        <div className="mt-4 flex min-h-60 items-center justify-center rounded-2xl bg-surface-muted/70 p-4 sm:min-h-72">
+        <div className="mt-4 flex min-h-60 items-center justify-center rounded-xl bg-surface-muted p-4 sm:min-h-72">
           <div
-            className="relative overflow-hidden rounded-lg border border-brand/35 bg-gradient-to-br from-brand-soft via-[#ead8c4] to-[#dcc2a6] shadow-inner transition-all duration-300"
+            className="relative overflow-hidden rounded-lg border border-ink/20 bg-gradient-to-br from-[#3f3f42] via-[#2c2c30] to-[#1d1d20] shadow-inner transition-all duration-300"
             style={{
               aspectRatio: String(effectiveAspectRatio),
               width: isPortrait ? "auto" : "100%",
-              height: isPortrait ? "15rem" : "auto",
-              maxWidth: "100%",
-              maxHeight: "16rem",
+              height: isPortrait ? "15.5rem" : "auto",
+              maxWidth: isPortrait ? "100%" : "21rem",
             }}
           >
             {selectedProduct.overlaySvgPath && (
@@ -184,20 +204,12 @@ export function ProductSelector({
               <img
                 src={selectedProduct.overlaySvgPath}
                 alt={`Guía ilustrativa del troquel de ${selectedProduct.name}`}
-                className={`pointer-events-none select-none object-fill opacity-85 ${
-                  isPortrait
-                    ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90"
+                className={`pointer-events-none select-none object-fill opacity-95 drop-shadow-[0_0_1px_rgba(0,0,0,0.65)] ${
+                  shouldRotateOverlay
+                    ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90"
                     : "h-full w-full"
                 }`}
-                style={
-                  isPortrait
-                    ? {
-                        width: `calc(100% * ${selectedProduct.aspectRatio})`,
-                        height: `calc(100% / ${selectedProduct.aspectRatio})`,
-                        maxWidth: "none",
-                      }
-                    : undefined
-                }
+                style={rotatedOverlayStyle}
               />
             )}
             <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
@@ -209,7 +221,7 @@ export function ProductSelector({
           </div>
         </div>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-canvas p-3 text-center text-xs">
+        <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3 text-center text-xs">
           <div>
             <dt className="text-ink-muted">Corte final</dt>
             <dd className="mt-0.5 font-semibold text-ink">

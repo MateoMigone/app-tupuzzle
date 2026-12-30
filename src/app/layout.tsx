@@ -6,12 +6,16 @@ export const metadata: Metadata = {
   title: "Tu Puzzle — Diseñá tu rompecabezas personalizado",
   description:
     "Armá tu rompecabezas personalizado y personalizá la tapa de tu caja de madera en tiempo real.",
+  icons: {
+    icon: [{ url: "/assets/brand/logo.webp", type: "image/webp" }],
+    apple: "/assets/brand/logo.webp",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#faf7f2",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

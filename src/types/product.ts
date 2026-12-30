@@ -31,10 +31,25 @@ export interface BoxIconOption {
   readonly svgPath: string;
 }
 
+export interface BoxEngravingSafeZone {
+  /** Posición izquierda del área grabable en porcentaje (0–100) sobre la tapa */
+  readonly leftPct: number;
+  /** Posición superior del área grabable en porcentaje (0–100) sobre la tapa */
+  readonly topPct: number;
+  /** Ancho del área grabable en porcentaje (0–100) */
+  readonly widthPct: number;
+  /** Alto del área grabable en porcentaje (0–100) */
+  readonly heightPct: number;
+}
+
 export interface BoxCustomFieldsConfig {
   readonly maxLength: number;
   readonly placeholder: string;
   readonly boxBackgroundImagePath: string;
+  /** Proporción ancho / alto real de la imagen frontal de la tapa de la caja */
+  readonly boxAspectRatio: number;
+  /** Área segura donde se ubica la frase e ícono sin chocar con calados ni logo */
+  readonly engravingSafeZone: BoxEngravingSafeZone;
   readonly allowedFonts: readonly BoxFontOption[];
   readonly allowedIcons: readonly BoxIconOption[];
   readonly allowedIconPositions: readonly BoxIconPosition[];
@@ -59,6 +74,8 @@ export interface ProductTemplate {
   readonly allowOrientationToggle: boolean;
   /** Ruta opcional al SVG ilustrativo del troquel (nunca se exporta en la imagen final) */
   readonly overlaySvgPath?: string;
+  /** Orientación nativa del archivo SVG del troquel (ej. "portrait" si altura > ancho) */
+  readonly overlayNativeOrientation?: Orientation;
   /** URL directa al carrito de Tiendanube para esta variante */
   readonly tiendanubeCartUrl: string;
   readonly customFields: BoxCustomFieldsConfig;

@@ -118,7 +118,10 @@ export function OrderCheckoutForm({
         <div className="grid grid-cols-2 gap-3">
           {image && (
             <div className="space-y-1">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-surface-muted">
+              <div
+                className="relative w-full overflow-hidden rounded-2xl border border-line bg-surface-muted"
+                style={{ aspectRatio: String(product.customFields.boxAspectRatio) }}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={image.objectUrl}
@@ -222,10 +225,10 @@ export function OrderCheckoutForm({
             }}
             placeholder="Ej. Sofía Martínez"
             aria-invalid={Boolean(mergedErrors.fullName)}
-            className={`min-h-12 w-full rounded-xl border bg-canvas px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
+            className={`min-h-12 w-full rounded-lg border bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
               mergedErrors.fullName
                 ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                : "border-line focus:border-brand focus:ring-brand/25"
+                : "border-line focus:border-ink focus:ring-ink/15"
             }`}
           />
           {mergedErrors.fullName && (
@@ -254,10 +257,10 @@ export function OrderCheckoutForm({
             }}
             placeholder="sofia@ejemplo.com"
             aria-invalid={Boolean(mergedErrors.email)}
-            className={`min-h-12 w-full rounded-xl border bg-canvas px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
+            className={`min-h-12 w-full rounded-lg border bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
               mergedErrors.email
                 ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                : "border-line focus:border-brand focus:ring-brand/25"
+                : "border-line focus:border-ink focus:ring-ink/15"
             }`}
           />
           {mergedErrors.email && (
@@ -289,10 +292,10 @@ export function OrderCheckoutForm({
             }}
             placeholder="Ej. 11 5555-1234"
             aria-invalid={Boolean(mergedErrors.whatsapp)}
-            className={`min-h-12 w-full rounded-xl border bg-canvas px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
+            className={`min-h-12 w-full rounded-lg border bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
               mergedErrors.whatsapp
                 ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                : "border-line focus:border-brand focus:ring-brand/25"
+                : "border-line focus:border-ink focus:ring-ink/15"
             }`}
           />
           {mergedErrors.whatsapp && (
@@ -324,10 +327,10 @@ export function OrderCheckoutForm({
             }}
             placeholder="@tuusuario"
             aria-invalid={Boolean(mergedErrors.instagramHandle)}
-            className={`min-h-12 w-full rounded-xl border bg-canvas px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
+            className={`min-h-12 w-full rounded-lg border bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 ${
               mergedErrors.instagramHandle
                 ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                : "border-line focus:border-brand focus:ring-brand/25"
+                : "border-line focus:border-ink focus:ring-ink/15"
             }`}
           />
           {mergedErrors.instagramHandle && (
@@ -349,13 +352,13 @@ export function OrderCheckoutForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-base font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-65"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-cta px-5 text-base font-bold text-ink transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isSubmitting ? (
             <>
               <span
                 aria-hidden="true"
-                className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink"
               />
               Preparando y enviando diseño...
             </>

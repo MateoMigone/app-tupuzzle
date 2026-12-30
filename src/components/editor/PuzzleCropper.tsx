@@ -71,7 +71,7 @@ export function PuzzleCropper({
             type="button"
             aria-pressed={showDieCut}
             onClick={() => setShowDieCut((prev) => !prev)}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center self-start rounded-xl border border-line bg-canvas px-3.5 text-xs font-semibold text-ink transition-colors hover:border-brand/45 sm:self-auto"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center self-start rounded-lg border border-line bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:border-ink/45 sm:self-auto"
           >
             {showDieCut ? "Ocultar líneas de troquel" : "Mostrar líneas de troquel"}
           </button>

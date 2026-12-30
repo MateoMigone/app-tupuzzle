@@ -128,13 +128,13 @@ export function PhotoUpload({
             type="button"
             disabled={isLoading}
             onClick={openPicker}
-            className="mt-5 inline-flex min-h-12 min-w-44 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-5 inline-flex min-h-12 min-w-44 items-center justify-center gap-2 rounded-lg bg-cta px-6 text-sm font-bold text-ink transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>
                 <span
                   aria-hidden="true"
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink"
                 />
                 Cargando foto...
               </>
@@ -148,7 +148,7 @@ export function PhotoUpload({
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-canvas p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface-muted/65 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-ink">
               {image.originalFile.name}
@@ -164,7 +164,7 @@ export function PhotoUpload({
               type="button"
               disabled={isLoading}
               onClick={openPicker}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-brand/45 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink/45 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               {isLoading ? "Cargando..." : "Cambiar foto"}
             </button>
@@ -172,7 +172,7 @@ export function PhotoUpload({
               type="button"
               disabled={isLoading}
               onClick={onClearImage}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:border-red-300 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:border-red-300 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               Quitar
             </button>

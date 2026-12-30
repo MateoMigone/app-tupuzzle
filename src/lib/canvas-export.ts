@@ -291,9 +291,10 @@ export async function renderBoxLidCanvas(
   product: ProductTemplate,
   box: BoxCustomization,
   width = 800,
-  height = 600,
 ): Promise<HTMLCanvasElement> {
   const config = product.customFields;
+  const height = Math.max(1, Math.round(width / config.boxAspectRatio));
+
   const selectedFont =
     config.allowedFonts.find((f) => f.id === box.fontId) ??
     config.allowedFonts[0];
@@ -306,8 +307,17 @@ export async function renderBoxLidCanvas(
     : "serif";
   const fontWeight = selectedFont?.fontWeight ?? 600;
 
+  const { leftPct, topPct, widthPct, heightPct } = config.engravingSafeZone;
+  const safeX = (leftPct / 100) * width;
+  const safeY = (topPct / 100) * height;
+  const safeWidth = (widthPct / 100) * width;
+  const safeHeight = (heightPct / 100) * height;
+  const safeCenterX = safeX + safeWidth / 2;
+
   const trimmedText = box.text.trim();
-  const baseFontSize = Math.round(width * (trimmedText.length > 26 ? 0.044 : 0.056));
+  const baseFontSize = Math.round(
+    width * (trimmedText.length > 24 ? 0.036 : 0.044),
+  );
 
   await ensureCanvasFontReady(fontWeight, baseFontSize, resolvedFontFamily);
 
@@ -330,9 +340,8 @@ export async function renderBoxLidCanvas(
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bgImage, 0, 0, width, height);
 
-  const safeWidth = width * 0.64;
-  const iconSize = Math.round(width * 0.085);
-  const gap = Math.round(height * 0.035);
+  const iconSize = Math.round(width * 0.068);
+  const gap = Math.round(height * 0.02);
 
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
@@ -342,8 +351,10 @@ export async function renderBoxLidCanvas(
   ctx.font = `${fontWeight} ${baseFontSize}px ${resolvedFontFamily}`;
 
   const lines =
-    trimmedText.length > 0 ? wrapTextLines(ctx, trimmedText, safeWidth, 3) : [];
-  const lineHeight = Math.round(baseFontSize * 1.25);
+    trimmedText.length > 0
+      ? wrapTextLines(ctx, trimmedText, safeWidth * 0.94, 3)
+      : [];
+  const lineHeight = Math.round(baseFontSize * 1.24);
   const textBlockHeight = lines.length * lineHeight;
 
   const hasText = lines.length > 0;
@@ -354,7 +365,7 @@ export async function renderBoxLidCanvas(
     (hasIcon ? iconSize : 0) +
     (hasText && hasIcon ? gap : 0);
 
-  let cursorY = (height - totalContentHeight) / 2;
+  let cursorY = safeY + (safeHeight - totalContentHeight) / 2;
 
   const drawIcon = () => {
     if (!iconImage) {
@@ -364,7 +375,7 @@ export async function renderBoxLidCanvas(
     ctx.globalAlpha = 0.85;
     ctx.drawImage(
       iconImage,
-      (width - iconSize) / 2,
+      safeCenterX - iconSize / 2,
       cursorY,
       iconSize,
       iconSize,
@@ -379,7 +390,7 @@ export async function renderBoxLidCanvas(
     }
     for (let i = 0; i < lines.length; i += 1) {
       const lineY = cursorY + lineHeight * (i + 0.5);
-      ctx.fillText(lines[i] ?? "", width / 2, lineY);
+      ctx.fillText(lines[i] ?? "", safeCenterX, lineY);
     }
     cursorY += textBlockHeight + (hasIcon ? gap : 0);
   };
@@ -509,9 +520,9 @@ export async function generateWatermarkedPreviewBlob({
   const puzzleX = Math.round((canvasWidth - puzzleW) / 2);
   const puzzleY = padding + headerHeight;
 
-  // Tapa de la caja debajo del puzzle (proporción 4:3)
-  const boxW = Math.min(contentWidth, 680);
-  const boxH = Math.round((boxW * 3) / 4);
+  // Tapa de la caja debajo del puzzle (proporción real configurada en product.customFields)
+  const boxW = Math.min(contentWidth, 560);
+  const boxH = Math.round(boxW / product.customFields.boxAspectRatio);
   const boxX = Math.round((canvasWidth - boxW) / 2);
   const boxLabelY = puzzleY + puzzleH + sectionGap;
   const boxY = boxLabelY + 34;
@@ -534,32 +545,47 @@ export async function generateWatermarkedPreviewBlob({
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // Fondo crema cálido de la marca
-    ctx.fillStyle = "#FAF7F2";
+    // Fondo blanco limpio estilo Tiendanube con franja roja superior de marca
+    ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    // Encabezado
-    ctx.fillStyle = "#9A5B32";
-    drawRoundedRectPath(ctx, padding, padding, 54, 54, 14);
-    ctx.fill();
+    ctx.fillStyle = "#C1392B";
+    ctx.fillRect(0, 0, canvasWidth, 16);
 
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `700 22px ${uiFontFamily}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TP", padding + 27, padding + 28);
+    // Encabezado con logo real de Tu Puzzle
+    let logoDrawn = false;
+    try {
+      const brandLogo = await loadHtmlImage("/assets/brand/logo.webp");
+      ctx.drawImage(brandLogo, padding - 4, padding - 4, 68, 68);
+      logoDrawn = true;
+    } catch {
+      logoDrawn = false;
+    }
+
+    if (!logoDrawn) {
+      ctx.fillStyle = "#C1392B";
+      drawRoundedRectPath(ctx, padding, padding, 56, 56, 12);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 22px ${uiFontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TP", padding + 28, padding + 29);
+    }
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#1F1A17";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111111";
     ctx.font = `700 32px ${uiFontFamily}`;
-    ctx.fillText(SITE_CONFIG.brandName, padding + 70, padding + 18);
+    ctx.fillText(SITE_CONFIG.brandName, padding + 76, padding + 20);
 
-    ctx.fillStyle = "#665B52";
+    ctx.fillStyle = "#5C5C5C";
     ctx.font = `500 20px ${uiFontFamily}`;
     ctx.fillText(
       `Puzzle de ${product.name} · ${isPortrait ? "Vertical" : "Horizontal"} (${formatDimensionsCm(effectiveDims)})`,
-      padding + 70,
-      padding + 48,
+      padding + 76,
+      padding + 50,
     );
 
     // Decodificar foto original orientada y dibujar recorte exacto
@@ -584,11 +610,15 @@ export async function generateWatermarkedPreviewBlob({
     if (product.overlaySvgPath) {
       try {
         const dieCutImg = await loadHtmlImage(product.overlaySvgPath);
+        const shouldRotateOverlay =
+          orientation !== (product.overlayNativeOrientation ?? "landscape");
         ctx.save();
-        ctx.globalAlpha = 0.78;
-        if (isPortrait) {
+        ctx.globalAlpha = 0.85;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+        ctx.shadowBlur = 2;
+        if (shouldRotateOverlay) {
           ctx.translate(puzzleX + puzzleW / 2, puzzleY + puzzleH / 2);
-          ctx.rotate(Math.PI / 2);
+          ctx.rotate(-Math.PI / 2);
           ctx.drawImage(dieCutImg, -puzzleH / 2, -puzzleW / 2, puzzleH, puzzleW);
         } else {
           ctx.drawImage(dieCutImg, puzzleX, puzzleY, puzzleW, puzzleH);
@@ -604,20 +634,20 @@ export async function generateWatermarkedPreviewBlob({
     ctx.restore();
 
     // Borde sutil del puzzle
-    ctx.strokeStyle = "rgba(154, 91, 50, 0.28)";
+    ctx.strokeStyle = "#E5E5E5";
     ctx.lineWidth = 2;
     drawRoundedRectPath(ctx, puzzleX, puzzleY, puzzleW, puzzleH, 18);
     ctx.stroke();
 
     // Etiqueta de la caja de madera
-    ctx.fillStyle = "#1F1A17";
+    ctx.fillStyle = "#111111";
     ctx.font = `700 22px ${uiFontFamily}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("Tapa de caja de madera", canvasWidth / 2, boxLabelY);
 
     // Renderizar la caja de madera con fuente resuelta y multiply
-    boxCanvas = await renderBoxLidCanvas(product, box, 800, 600);
+    boxCanvas = await renderBoxLidCanvas(product, box, 800);
 
     ctx.save();
     drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 18);
@@ -625,13 +655,13 @@ export async function generateWatermarkedPreviewBlob({
     ctx.drawImage(boxCanvas, boxX, boxY, boxW, boxH);
     ctx.restore();
 
-    ctx.strokeStyle = "#E6DDD1";
+    ctx.strokeStyle = "#E5E5E5";
     ctx.lineWidth = 2;
     drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 18);
     ctx.stroke();
 
     // Pie de página con aclaración ilustrativa
-    ctx.fillStyle = "#665B52";
+    ctx.fillStyle = "#5C5C5C";
     ctx.font = `500 17px ${uiFontFamily}`;
     ctx.textAlign = "center";
     ctx.fillText(
@@ -927,7 +957,7 @@ export async function exportBoxLidPreviewBlob(
   product: ProductTemplate,
   box: BoxCustomization,
 ): Promise<Blob> {
-  const canvas = await renderBoxLidCanvas(product, box, 800, 600);
+  const canvas = await renderBoxLidCanvas(product, box, 800);
   try {
     return await canvasToBlob(canvas, "image/jpeg", 0.78);
   } finally {

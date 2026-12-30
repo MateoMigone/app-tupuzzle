@@ -78,7 +78,7 @@ export function OrderConfirmation({
       </div>
 
       {/* Código TP-DDMM-XXXX */}
-      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-brand/25 bg-brand-soft/60 p-4 sm:flex-row">
+      <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-muted p-4 sm:flex-row">
         <span className="font-mono text-2xl font-bold tracking-wider text-ink select-all">
           {order.referenceCode}
         </span>
@@ -86,7 +86,7 @@ export function OrderConfirmation({
         <button
           type="button"
           onClick={() => void handleCopyCode()}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-brand/50"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink/50"
         >
           {copied ? "¡Copiado!" : "Copiar código"}
         </button>
@@ -113,7 +113,7 @@ export function OrderConfirmation({
           target="_blank"
           rel="noopener noreferrer"
           onClick={onCancelAutoRedirect}
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-base font-semibold text-white transition-colors hover:bg-brand-hover"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-cta px-5 text-base font-bold text-ink transition-colors hover:bg-cta-hover"
         >
           Ir a pagar en Tiendanube ahora
         </a>

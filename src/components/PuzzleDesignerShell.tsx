@@ -94,31 +94,24 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               ((step.id === "box" || step.id === "checkout") &&
                 state.image !== null);
 
-            const handleStepChange = (nextStep: DesignerStep) => {
-    setActiveStep(nextStep);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
-  return (
+            return (
               <li key={step.id}>
                 <button
                   type="button"
                   disabled={!isUnlocked}
                   onClick={() => handleStepChange(step.id)}
-                  className={`flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-xl border px-1.5 py-1.5 text-[11px] font-semibold transition-colors sm:flex-row sm:gap-1.5 sm:px-2 sm:text-sm ${
+                  className={`flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-[11px] font-semibold transition-colors sm:flex-row sm:gap-1.5 sm:px-2 sm:text-sm ${
                     isCurrent
-                      ? "border-brand bg-brand text-white"
+                      ? "border-ink bg-ink text-white"
                       : isUnlocked
-                        ? "border-line bg-surface text-ink hover:border-brand/40"
-                        : "cursor-not-allowed border-line/70 bg-surface-muted/60 text-ink-muted/75"
+                        ? "border-line bg-surface text-ink hover:border-ink/40"
+                        : "cursor-not-allowed border-line/70 bg-surface-muted text-ink-muted/70"
                   }`}
                 >
                   <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                       isCurrent
-                        ? "bg-white/20 text-white"
+                        ? "bg-cta text-ink"
                         : "bg-surface-muted text-ink-muted"
                     }`}
                   >
@@ -160,7 +153,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             <button
               type="button"
               onClick={() => handleStepChange("photo")}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-cta px-6 text-sm font-bold text-ink transition-colors hover:bg-cta-hover"
             >
               {state.image ? "Volver a editar mi foto" : "Continuar a subir foto"}
             </button>
@@ -195,7 +188,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             <button
               type="button"
               onClick={() => handleStepChange("product")}
-              className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+              className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink/45 sm:self-auto"
             >
               Cambiar tamaño
             </button>
@@ -221,6 +214,9 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
                   aspectRatio={effectiveAspectRatio}
                   orientation={state.orientation}
                   overlaySvgPath={selectedProduct.overlaySvgPath}
+                  overlayNativeOrientation={
+                    selectedProduct.overlayNativeOrientation
+                  }
                   transform={state.transform}
                   onTransformChange={updateTransform}
                 />
@@ -237,7 +233,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
                   <button
                     type="button"
                     onClick={() => handleStepChange("box")}
-                    className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+                    className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-cta px-6 text-sm font-bold text-ink transition-colors hover:bg-cta-hover"
                   >
                     Personalizar caja de madera
                   </button>
@@ -275,7 +271,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             <button
               type="button"
               onClick={() => handleStepChange("photo")}
-              className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+              className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink/45 sm:self-auto"
             >
               Volver a la foto
             </button>
@@ -308,7 +304,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             <button
               type="button"
               onClick={() => handleStepChange("checkout")}
-              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-cta px-6 text-sm font-bold text-ink transition-colors hover:bg-cta-hover"
             >
               Continuar a mis datos
             </button>
@@ -343,7 +339,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               <button
                 type="button"
                 onClick={() => handleStepChange("box")}
-                className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 sm:self-auto"
+                className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink/45 sm:self-auto"
               >
                 Volver a la caja
               </button>
