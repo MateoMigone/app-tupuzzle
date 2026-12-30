@@ -42,6 +42,7 @@ export interface UseOrderSubmissionResult {
   readonly submitOrder: (params: SubmitOrderParams) => Promise<void>;
   readonly redirectNow: () => void;
   readonly cancelAutoRedirect: () => void;
+  readonly restoreConfirmedOrder: (order: OrderSuccessResponse) => void;
   readonly resetConfirmation: () => void;
 }
 
@@ -112,6 +113,18 @@ export function useOrderSubmission(
       "noopener,noreferrer",
     );
   }, [clearRedirectTimer, confirmedOrder]);
+
+  const restoreConfirmedOrder = useCallback(
+    (order: OrderSuccessResponse) => {
+      clearRedirectTimer();
+      setConfirmedOrder(order);
+      setRedirectCountdownSeconds(null);
+      setAutoOpenBlocked(false);
+      setSubmitError(null);
+      setServerFieldErrors(undefined);
+    },
+    [clearRedirectTimer],
+  );
 
   const resetConfirmation = useCallback(() => {
     clearRedirectTimer();
@@ -254,6 +267,7 @@ export function useOrderSubmission(
     submitOrder,
     redirectNow,
     cancelAutoRedirect,
+    restoreConfirmedOrder,
     resetConfirmation,
   };
 }

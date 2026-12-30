@@ -1,6 +1,9 @@
 import { getResolvedBoxFontFamily } from "@/config/fonts";
 import { SITE_CONFIG } from "@/config/site";
-import { resolveBoxElementRectPct } from "@/lib/box-geometry";
+import {
+  BOX_LID_METRICS,
+  resolveBoxElementRectPct,
+} from "@/lib/box-geometry";
 import {
   buildPrintExportAttempts,
   evaluatePayloadBudget,
@@ -32,40 +35,128 @@ export function releaseCanvas(canvas: HTMLCanvasElement): void {
   canvas.height = 0;
 }
 
+function dataUrlToBlob(dataUrl: string, fallbackMime: string): Blob {
+  const parts = dataUrl.split(",");
+  const header = parts[0] ?? "";
+  const base64 = parts[1] ?? "";
+  const mimeMatch = header.match(/data:([^;]+);base64/);
+  const mime = mimeMatch?.[1] ?? fallbackMime;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
 export function canvasToBlob(
   canvas: HTMLCanvasElement,
   mimeType: string,
   quality: number,
 ): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob);
-        } else {
-          reject(new Error("No se pudo generar la imagen desde el Canvas."));
+    const fallbackViaDataUrl = () => {
+      try {
+        const dataUrl = canvas.toDataURL(mimeType, quality);
+        if (dataUrl && dataUrl.startsWith("data:")) {
+          resolve(dataUrlToBlob(dataUrl, mimeType));
+          return;
         }
-      },
-      mimeType,
-      quality,
-    );
+      } catch {
+        // Si toDataURL también falla, devolvemos error controlado abajo
+      }
+      reject(new Error("No se pudo generar la imagen desde el Canvas."));
+    };
+
+    if (typeof canvas.toBlob !== "function") {
+      fallbackViaDataUrl();
+      return;
+    }
+
+    try {
+      canvas.toBlob(
+        (blob) => {
+          if (blob && blob.size > 0) {
+            resolve(blob);
+          } else {
+            fallbackViaDataUrl();
+          }
+        },
+        mimeType,
+        quality,
+      );
+    } catch {
+      fallbackViaDataUrl();
+    }
   });
+}
+
+function isCrossOriginUrl(src: string): boolean {
+  if (
+    src.startsWith("/") ||
+    src.startsWith("blob:") ||
+    src.startsWith("data:")
+  ) {
+    return false;
+  }
+  if (typeof window === "undefined") {
+    return false;
+  }
+  try {
+    const parsed = new URL(src, window.location.href);
+    return parsed.origin !== window.location.origin;
+  } catch {
+    return false;
+  }
 }
 
 function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = "async";
-    img.crossOrigin = "anonymous";
+    if (isCrossOriginUrl(src)) {
+      img.crossOrigin = "anonymous";
+    }
 
     img.onload = () => {
-      resolve(img);
+      if (typeof img.decode === "function") {
+        img
+          .decode()
+          .then(() => resolve(img))
+          .catch(() => resolve(img));
+      } else {
+        resolve(img);
+      }
     };
     img.onerror = () => {
       reject(new Error(`No se pudo cargar la imagen: ${src}`));
     };
     img.src = src;
   });
+}
+
+const svgDataUrlCache = new Map<string, string>();
+
+/**
+ * Carga un SVG local como `data:image/svg+xml;charset=utf-8,...` para dibujarlo en HTML5 Canvas
+ * sin provocar `SecurityError` (tainted canvas) en Safari iOS, Chrome iOS ni WebViews móviles.
+ */
+async function loadCanvasSafeSvgImage(src: string): Promise<HTMLImageElement> {
+  try {
+    let dataUrl = svgDataUrlCache.get(src);
+    if (!dataUrl) {
+      const response = await fetch(src, { credentials: "same-origin" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const svgText = await response.text();
+      dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+      svgDataUrlCache.set(src, dataUrl);
+    }
+    return await loadHtmlImage(dataUrl);
+  } catch {
+    return await loadHtmlImage(src);
+  }
 }
 
 /**
@@ -94,15 +185,35 @@ export async function decodeOrientedSourceImage(
     }
   }
 
-  const img = await loadHtmlImage(asset.objectUrl);
-  return {
-    source: img,
-    width: img.naturalWidth || asset.naturalWidth,
-    height: img.naturalHeight || asset.naturalHeight,
-    release: () => {
-      img.src = "";
-    },
-  };
+  try {
+    const img = await loadHtmlImage(asset.objectUrl);
+    return {
+      source: img,
+      width: img.naturalWidth || asset.naturalWidth,
+      height: img.naturalHeight || asset.naturalHeight,
+      release: () => {
+        img.src = "";
+      },
+    };
+  } catch {
+    // Si el objectUrl previo se invalidó (ej. tras dormir la pestaña móvil), regeneramos desde File
+    const freshUrl = URL.createObjectURL(asset.originalFile);
+    try {
+      const img = await loadHtmlImage(freshUrl);
+      return {
+        source: img,
+        width: img.naturalWidth || asset.naturalWidth,
+        height: img.naturalHeight || asset.naturalHeight,
+        release: () => {
+          img.src = "";
+          URL.revokeObjectURL(freshUrl);
+        },
+      };
+    } catch (err) {
+      URL.revokeObjectURL(freshUrl);
+      throw err;
+    }
+  }
 }
 
 function getRotatedBoundingBox(
@@ -235,16 +346,48 @@ function drawCroppedPhotoOntoCanvas(
   }
 }
 
+function splitOverlongWord(
+  ctx: CanvasRenderingContext2D,
+  word: string,
+  maxWidth: number,
+): string[] {
+  if (ctx.measureText(word).width <= maxWidth) {
+    return [word];
+  }
+  const chunks: string[] = [];
+  let part = "";
+  for (const ch of word) {
+    const candidate = part + ch;
+    if (part.length > 0 && ctx.measureText(candidate).width > maxWidth) {
+      chunks.push(part);
+      part = ch;
+    } else {
+      part = candidate;
+    }
+  }
+  if (part.length > 0) {
+    chunks.push(part);
+  }
+  return chunks;
+}
+
+/**
+ * Envuelve texto en múltiples líneas replicando `overflow-wrap: break-word` del DOM
+ * sin truncar ni desbordar horizontalmente el ancho máximo permitido.
+ */
 function wrapTextLines(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
-  maxLines: number,
 ): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.length === 0) {
+  const rawWords = text.split(/\s+/).filter(Boolean);
+  if (rawWords.length === 0) {
     return [];
   }
+
+  const words = rawWords.flatMap((word) =>
+    splitOverlongWord(ctx, word, maxWidth),
+  );
 
   const lines: string[] = [];
   let current = words[0] ?? "";
@@ -257,14 +400,11 @@ function wrapTextLines(
     } else {
       lines.push(current);
       current = word;
-      if (lines.length >= maxLines - 1) {
-        const remainder = words.slice(i).join(" ");
-        current = remainder;
-        break;
-      }
     }
   }
-  lines.push(current);
+  if (current.length > 0) {
+    lines.push(current);
+  }
   return lines;
 }
 
@@ -286,7 +426,8 @@ async function ensureCanvasFontReady(
 
 /**
  * Renderiza la vista previa de la tapa de la caja de madera en un Canvas.
- * Espera `document.fonts.ready` y usa el `fontFamily` resuelto (nunca `var(--...)`).
+ * Usa exactamente las mismas constantes `BOX_LID_METRICS` y `resolveBoxElementRectPct` que `BoxLidPreview`
+ * para mantener paridad 1:1 entre editor, miniatura del Paso 4, descarga y email del taller.
  */
 export async function renderBoxLidCanvas(
   product: ProductTemplate,
@@ -309,19 +450,36 @@ export async function renderBoxLidCanvas(
   const fontWeight = selectedFont?.fontWeight ?? 600;
 
   const zone = config.engravingSafeZone;
-  const maxTextWrapWidth = width * 0.56;
+  const maxTextWrapWidth = width * (BOX_LID_METRICS.maxTextWidthPct / 100);
 
   const trimmedText = box.text.trim();
-  const baseFontSize = Math.round(
-    width * (trimmedText.length > 24 ? 0.036 : 0.044),
-  );
+  const baseFontSize =
+    width *
+    (trimmedText.length > BOX_LID_METRICS.longTextThreshold
+      ? BOX_LID_METRICS.longTextFontRatio
+      : BOX_LID_METRICS.shortTextFontRatio);
 
-  await ensureCanvasFontReady(fontWeight, baseFontSize, resolvedFontFamily);
+  await ensureCanvasFontReady(fontWeight, Math.round(baseFontSize), resolvedFontFamily);
 
-  const bgImage = await loadHtmlImage(config.boxBackgroundImagePath);
-  const iconImage = selectedIcon
-    ? await loadHtmlImage(selectedIcon.svgPath)
-    : null;
+  let bgImage: HTMLImageElement | null = null;
+  try {
+    bgImage = config.boxBackgroundImagePath.endsWith(".svg")
+      ? await loadCanvasSafeSvgImage(config.boxBackgroundImagePath)
+      : await loadHtmlImage(config.boxBackgroundImagePath);
+  } catch {
+    bgImage = null;
+  }
+
+  let iconImage: HTMLImageElement | null = null;
+  if (selectedIcon) {
+    try {
+      iconImage = selectedIcon.svgPath.endsWith(".svg")
+        ? await loadCanvasSafeSvgImage(selectedIcon.svgPath)
+        : await loadHtmlImage(selectedIcon.svgPath);
+    } catch {
+      iconImage = null;
+    }
+  }
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -335,9 +493,14 @@ export async function renderBoxLidCanvas(
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bgImage, 0, 0, width, height);
+  if (bgImage) {
+    ctx.drawImage(bgImage, 0, 0, width, height);
+  } else {
+    ctx.fillStyle = "#E5E0D6";
+    ctx.fillRect(0, 0, width, height);
+  }
 
-  const iconSize = Math.round(width * 0.072);
+  const iconSize = width * BOX_LID_METRICS.iconSizeRatio;
 
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
@@ -348,9 +511,9 @@ export async function renderBoxLidCanvas(
 
   const lines =
     trimmedText.length > 0
-      ? wrapTextLines(ctx, trimmedText, maxTextWrapWidth, 3)
+      ? wrapTextLines(ctx, trimmedText, maxTextWrapWidth)
       : [];
-  const lineHeight = Math.round(baseFontSize * 1.24);
+  const lineHeight = baseFontSize * BOX_LID_METRICS.lineHeightMultiplier;
   const textBlockHeight = lines.length * lineHeight;
 
   if (lines.length > 0) {
@@ -394,6 +557,99 @@ export async function renderBoxLidCanvas(
 
   ctx.restore();
   return canvas;
+}
+
+/**
+ * Genera un Data URL ligero de la foto exactamente recortada, con zoom, rotación y troquel
+ * para mostrar en la miniatura del Paso 4 (resumen del pedido) 100% fiel al Paso 2.
+ */
+export async function renderPuzzleThumbnailDataUrl(params: {
+  readonly product: ProductTemplate;
+  readonly orientation: Orientation;
+  readonly image: LoadedImageAsset;
+  readonly transform: CropTransform;
+  readonly maxDimension?: number;
+}): Promise<string> {
+  const { product, orientation, image, transform, maxDimension = 440 } = params;
+  const aspectRatio = getEffectiveAspectRatio(product, orientation);
+  const outW =
+    aspectRatio >= 1
+      ? maxDimension
+      : Math.max(1, Math.round(maxDimension * aspectRatio));
+  const outH =
+    aspectRatio >= 1
+      ? Math.max(1, Math.round(maxDimension / aspectRatio))
+      : maxDimension;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = outW;
+  canvas.height = outH;
+  let decoded: DecodedSourceImage | null = null;
+
+  try {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("No se pudo crear el contexto de miniatura.");
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.fillStyle = "#181411";
+    ctx.fillRect(0, 0, outW, outH);
+
+    decoded = await decodeOrientedSourceImage(image);
+    drawCroppedPhotoOntoCanvas(
+      ctx,
+      decoded,
+      transform,
+      aspectRatio,
+      0,
+      0,
+      outW,
+      outH,
+    );
+
+    if (product.overlaySvgPath) {
+      try {
+        const dieCutImg = await loadCanvasSafeSvgImage(product.overlaySvgPath);
+        const shouldRotateOverlay =
+          orientation !== (product.overlayNativeOrientation ?? "landscape");
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+        if (shouldRotateOverlay) {
+          ctx.translate(outW / 2, outH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.drawImage(dieCutImg, -outH / 2, -outW / 2, outH, outW);
+        } else {
+          ctx.drawImage(dieCutImg, 0, 0, outW, outH);
+        }
+        ctx.restore();
+      } catch {
+        // Si falla el SVG ilustrativo, devolvemos la foto recortada igualmente
+      }
+    }
+
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    decoded?.release();
+    releaseCanvas(canvas);
+  }
+}
+
+/**
+ * Genera un Data URL ligero de la tapa de la caja usando el mismo renderer Canvas
+ * del email y la vista previa descargable (garantizando paridad 1:1 en el resumen del Paso 4).
+ */
+export async function renderBoxLidPreviewDataUrl(
+  product: ProductTemplate,
+  box: BoxCustomization,
+  width = 480,
+): Promise<string> {
+  const canvas = await renderBoxLidCanvas(product, box, width);
+  try {
+    return canvas.toDataURL("image/jpeg", 0.86);
+  } finally {
+    releaseCanvas(canvas);
+  }
 }
 
 function drawRoundedRectPath(
@@ -598,7 +854,7 @@ export async function generateWatermarkedPreviewBlob({
     // Troquel ilustrativo (solo en la vista previa descargable)
     if (product.overlaySvgPath) {
       try {
-        const dieCutImg = await loadHtmlImage(product.overlaySvgPath);
+        const dieCutImg = await loadCanvasSafeSvgImage(product.overlaySvgPath);
         const shouldRotateOverlay =
           orientation !== (product.overlayNativeOrientation ?? "landscape");
         ctx.save();

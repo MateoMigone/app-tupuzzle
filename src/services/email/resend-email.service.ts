@@ -54,41 +54,41 @@ function buildOrderEmailHtml(params: SendOrderNotificationParams): string {
     : "";
 
   return `
-    <div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;margin:0 auto;color:#1f1a17;line-height:1.5;">
-      <div style="background:#9a5b32;color:#ffffff;padding:18px 22px;border-radius:12px 12px 0 0;">
-        <p style="margin:0;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;">Nuevo diseño recibido · Tu Puzzle</p>
-        <h1 style="margin:6px 0 0;font-size:24px;letter-spacing:0.04em;">${escapeHtml(referenceCode)}</h1>
+    <div style="font-family:Outfit,Arial,Helvetica,sans-serif;max-width:620px;margin:0 auto;color:#111111;line-height:1.5;">
+      <div style="background:#C0392B;color:#FFFFFF;padding:20px 24px;border-radius:12px 12px 0 0;border-bottom:4px solid #FFD300;">
+        <p style="margin:0;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.92;font-weight:600;">Nuevo diseño recibido · tupuzzleok</p>
+        <div style="margin-top:10px;display:inline-block;background:#FFD300;color:#111111;padding:6px 14px;border-radius:8px;font-size:22px;font-weight:700;letter-spacing:0.05em;">${escapeHtml(referenceCode)}</div>
       </div>
 
-      <div style="border:1px solid #e6ddd1;border-top:0;border-radius:0 0 12px 12px;padding:20px 22px;background:#ffffff;">
+      <div style="border:1px solid #E5E5E5;border-top:0;border-radius:0 0 12px 12px;padding:22px 24px;background:#FFFFFF;">
         ${lowResBadge}
 
-        <h2 style="margin:0 0 10px;font-size:16px;color:#9a5b32;">Datos del cliente</h2>
+        <h2 style="margin:0 0 10px;font-size:16px;color:#C0392B;font-weight:700;">Datos del cliente</h2>
         <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">
-          <tr><td style="padding:5px 0;color:#665b52;width:170px;">Nombre y Apellido</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(metadata.customer.fullName)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Email</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(metadata.customer.email)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">WhatsApp</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(metadata.customer.whatsapp)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Instagram</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(metadata.customer.instagramHandle ?? "No informado")}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;width:170px;">Nombre y Apellido</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(metadata.customer.fullName)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Email</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(metadata.customer.email)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">WhatsApp</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(metadata.customer.whatsapp)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Instagram</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(metadata.customer.instagramHandle ?? "No informado")}</td></tr>
         </table>
 
-        <h2 style="margin:0 0 10px;font-size:16px;color:#9a5b32;">Especificaciones del rompecabezas</h2>
+        <h2 style="margin:0 0 10px;font-size:16px;color:#C0392B;font-weight:700;">Especificaciones del rompecabezas</h2>
         <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">
-          <tr><td style="padding:5px 0;color:#665b52;width:170px;">Producto</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(product.name)} (${escapeHtml(product.id)})</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Orientación</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(orientationLabel)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Corte final</td><td style="padding:5px 0;font-weight:600;">${effectiveDims.width} × ${effectiveDims.height} mm (${escapeHtml(formatDimensionsCm(effectiveDims))})</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Con sangrado (+${product.bleedMm} mm/lado)</td><td style="padding:5px 0;font-weight:600;">${bleedDims.width} × ${bleedDims.height} mm</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Archivo adjunto</td><td style="padding:5px 0;font-weight:600;">${metadata.exportPixelDimensions.width} × ${metadata.exportPixelDimensions.height} px · JPEG ${Math.round(metadata.exportQuality * 100)}% · ${metadata.effectiveDpi} DPI efectivos</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;width:170px;">Producto</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(product.name)} (${escapeHtml(product.id)})</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Orientación</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(orientationLabel)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Corte final</td><td style="padding:5px 0;font-weight:600;color:#111111;">${effectiveDims.width} × ${effectiveDims.height} mm (${escapeHtml(formatDimensionsCm(effectiveDims))})</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Con sangrado (+${product.bleedMm} mm/lado)</td><td style="padding:5px 0;font-weight:600;color:#111111;">${bleedDims.width} × ${bleedDims.height} mm</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Archivo adjunto</td><td style="padding:5px 0;font-weight:600;color:#111111;">${metadata.exportPixelDimensions.width} × ${metadata.exportPixelDimensions.height} px · JPEG ${Math.round(metadata.exportQuality * 100)}% · ${metadata.effectiveDpi} DPI efectivos</td></tr>
         </table>
 
-        <h2 style="margin:0 0 10px;font-size:16px;color:#9a5b32;">Tapa de caja de madera</h2>
+        <h2 style="margin:0 0 10px;font-size:16px;color:#C0392B;font-weight:700;">Tapa de caja de madera</h2>
         <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;">
-          <tr><td style="padding:5px 0;color:#665b52;width:170px;">Frase exacta</td><td style="padding:5px 0;font-weight:700;font-size:15px;">${escapeHtml(boxPhrase)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Ubicación frase</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(textPosSummary)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Tipografía</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(selectedFont?.label ?? metadata.box.fontId)}</td></tr>
-          <tr><td style="padding:5px 0;color:#665b52;">Ícono</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(iconSummary)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;width:170px;">Frase exacta</td><td style="padding:5px 0;font-weight:700;font-size:15px;color:#111111;">${escapeHtml(boxPhrase)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Ubicación frase</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(textPosSummary)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Tipografía</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(selectedFont?.label ?? metadata.box.fontId)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5C5C5C;">Ícono</td><td style="padding:5px 0;font-weight:600;color:#111111;">${escapeHtml(iconSummary)}</td></tr>
         </table>
 
-        <p style="margin:14px 0 0;font-size:12px;color:#665b52;border-top:1px solid #e6ddd1;padding-top:12px;">
+        <p style="margin:14px 0 0;font-size:12px;color:#5C5C5C;border-top:1px solid #E5E5E5;padding-top:12px;">
           Adjuntos incluidos: foto final lista para Illustrator (con sangrado y sin líneas de troquel) + vista previa de la tapa de madera.<br/>
           Fecha de registro (ISO): ${escapeHtml(createdAtIso)}
         </p>

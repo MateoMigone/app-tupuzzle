@@ -1,13 +1,21 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BoxLidPreview } from "@/components/box/BoxLidPreview";
+import {
+  renderBoxLidPreviewDataUrl,
+  renderPuzzleThumbnailDataUrl,
+} from "@/lib/canvas-export";
 import { formatDimensionsCm } from "@/lib/geometry";
 import {
   type CustomerFieldErrors,
   validateCustomerInfo,
 } from "@/lib/validation";
-import type { LoadedImageAsset, ResolutionStatus } from "@/types/editor";
+import type {
+  CropTransform,
+  LoadedImageAsset,
+  ResolutionStatus,
+} from "@/types/editor";
 import type {
   BoxCustomization,
   CustomerInfo,
@@ -21,6 +29,7 @@ export interface OrderCheckoutFormProps {
   readonly orientation: Orientation;
   readonly effectiveDimensionsMm: DimensionsMm;
   readonly image: LoadedImageAsset | null;
+  readonly transform: CropTransform;
   readonly box: BoxCustomization;
   readonly resolutionStatus: ResolutionStatus | null;
   readonly isSubmitting: boolean;
@@ -34,6 +43,7 @@ export function OrderCheckoutForm({
   orientation,
   effectiveDimensionsMm,
   image,
+  transform,
   box,
   resolutionStatus,
   isSubmitting,
@@ -51,6 +61,53 @@ export function OrderCheckoutForm({
   const [whatsapp, setWhatsapp] = useState("");
   const [instagramHandle, setInstagramHandle] = useState("");
   const [clientErrors, setClientErrors] = useState<CustomerFieldErrors>({});
+  const [puzzleThumbUrl, setPuzzleThumbUrl] = useState<string | null>(null);
+  const [boxThumbUrl, setBoxThumbUrl] = useState<string | null>(null);
+
+  // Generar miniaturas fieles 1:1 (foto recortada/rotada con troquel + tapa exacta del Canvas)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function buildThumbnails() {
+      if (image) {
+        try {
+          const puzzleUrl = await renderPuzzleThumbnailDataUrl({
+            product,
+            orientation,
+            image,
+            transform,
+            maxDimension: 440,
+          });
+          if (!cancelled) {
+            setPuzzleThumbUrl(puzzleUrl);
+          }
+        } catch {
+          if (!cancelled) {
+            setPuzzleThumbUrl(null);
+          }
+        }
+      } else {
+        setPuzzleThumbUrl(null);
+      }
+
+      try {
+        const lidUrl = await renderBoxLidPreviewDataUrl(product, box, 480);
+        if (!cancelled) {
+          setBoxThumbUrl(lidUrl);
+        }
+      } catch {
+        if (!cancelled) {
+          setBoxThumbUrl(null);
+        }
+      }
+    }
+
+    void buildThumbnails();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product, orientation, image, transform, box]);
 
   // Candado sincrónico adicional para prevenir doble envío en toques rápidos móviles
   const inFlightRef = useRef(false);
@@ -114,33 +171,51 @@ export function OrderCheckoutForm({
       <aside className="space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5">
         <h2 className="text-base font-bold text-ink">Resumen de tu diseño</h2>
 
-        {/* Miniaturas visuales de la foto y la tapa de la caja */}
+        {/* Miniaturas visuales fieles 1:1 del rompecabezas recortado y de la tapa de la caja */}
         <div className="grid grid-cols-2 gap-3">
           {image && (
             <div className="space-y-1">
+              <div
+                className="relative flex w-full items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-muted p-1.5"
+                style={{ aspectRatio: String(product.customFields.boxAspectRatio) }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={puzzleThumbUrl ?? image.objectUrl}
+                  alt="Vista previa de tu rompecabezas recortado"
+                  className={
+                    puzzleThumbUrl
+                      ? "max-h-full max-w-full rounded-lg object-contain shadow-2xs"
+                      : "h-full w-full rounded-lg object-cover"
+                  }
+                />
+              </div>
+              <p className="text-center text-[11px] font-medium text-ink-muted">
+                Tu rompecabezas
+              </p>
+            </div>
+          )}
+
+          <div className="space-y-1">
+            {boxThumbUrl ? (
               <div
                 className="relative w-full overflow-hidden rounded-2xl border border-line bg-surface-muted"
                 style={{ aspectRatio: String(product.customFields.boxAspectRatio) }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={image.objectUrl}
-                  alt="Foto cargada para el rompecabezas"
+                  src={boxThumbUrl}
+                  alt="Vista previa de la tapa de tu caja de madera"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="text-center text-[11px] font-medium text-ink-muted">
-                Foto seleccionada
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-1">
-            <BoxLidPreview
-              config={product.customFields}
-              customization={box}
-              compact
-            />
+            ) : (
+              <BoxLidPreview
+                config={product.customFields}
+                customization={box}
+                compact
+              />
+            )}
             <p className="text-center text-[11px] font-medium text-ink-muted">
               Tapa de caja
             </p>

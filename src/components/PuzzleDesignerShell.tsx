@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { BoxCustomizationForm } from "@/components/box/BoxCustomizationForm";
 import { BoxLidPreview } from "@/components/box/BoxLidPreview";
 import { DownloadPreviewButton } from "@/components/checkout/DownloadPreviewButton";
@@ -13,7 +14,12 @@ import { ProductSelector } from "@/components/product/ProductSelector";
 import { useImageUpload } from "@/hooks/useImageUpload";
 import { useOrderSubmission } from "@/hooks/useOrderSubmission";
 import { usePuzzleDesigner } from "@/hooks/usePuzzleDesigner";
-import { clearSavedDraft } from "@/lib/draft-storage";
+import {
+  clearLastConfirmedOrder,
+  clearSavedDraft,
+  loadLastConfirmedOrder,
+  saveLastConfirmedOrder,
+} from "@/lib/draft-storage";
 import { formatDimensionsCm } from "@/lib/geometry";
 import { buildWhatsappOrderUrl } from "@/lib/whatsapp";
 import type { DesignerStep } from "@/types/editor";
@@ -35,6 +41,11 @@ const STEPS: readonly {
 ] as const;
 
 export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
+  const [confirmedProductName, setConfirmedProductName] = useState<
+    string | null
+  >(null);
+  const pendingProductNameRef = useRef<string>("");
+
   const {
     isSubmitting,
     submitError,
@@ -44,11 +55,36 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     autoOpenBlocked,
     submitOrder,
     cancelAutoRedirect,
+    restoreConfirmedOrder,
+    resetConfirmation,
   } = useOrderSubmission({
-    onOrderConfirmed: () => {
+    onOrderConfirmed: (order) => {
+      const productLabel = pendingProductNameRef.current || "personalizado";
+      setConfirmedProductName(productLabel);
+      saveLastConfirmedOrder(order, productLabel);
       void clearSavedDraft();
     },
   });
+
+  // Restaurar el comprobante del último pedido confirmado si el usuario fue a Tiendanube
+  // en la misma pestaña y volvió hacia atrás para consultar/copiar su código (sin re-disparar redirect).
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) {
+        return;
+      }
+      const saved = loadLastConfirmedOrder();
+      if (!saved) {
+        return;
+      }
+      setConfirmedProductName(saved.productName);
+      restoreConfirmedOrder(saved.order);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [restoreConfirmedOrder]);
 
   const {
     state,
@@ -78,7 +114,31 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     onImageLoaded: setImage,
   });
 
+  // Al confirmar el pedido, limpiamos de inmediato la foto, el estado del editor y el almacenamiento
+  // mientras el cliente mantiene visible su código y el botón para ir a pagar en Tiendanube.
+  useEffect(() => {
+    if (!confirmedOrder) {
+      return;
+    }
+    clearImage();
+    void resetDesigner();
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [confirmedOrder, clearImage, resetDesigner]);
+
   const handleStartOver = () => {
+    clearImage();
+    void resetDesigner();
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleStartNewDesign = () => {
+    clearLastConfirmedOrder();
+    setConfirmedProductName(null);
+    resetConfirmation();
     clearImage();
     void resetDesigner();
     if (typeof window !== "undefined") {
@@ -131,10 +191,26 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
         </div>
       )}
 
-      {/* Navegación de pasos */}
+      {/* Navegación de pasos (bloqueada como completada una vez confirmado el pedido) */}
       <nav aria-label="Pasos del diseñador" className="mb-6">
         <ol className="grid grid-cols-4 gap-2">
           {STEPS.map((step) => {
+            if (confirmedOrder) {
+              return (
+                <li key={step.id}>
+                  <div className="flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-1.5 py-1.5 text-[11px] font-semibold text-emerald-900 sm:flex-row sm:gap-1.5 sm:px-2 sm:text-sm">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white"
+                    >
+                      ✓
+                    </span>
+                    <span className="leading-tight">{step.label}</span>
+                  </div>
+                </li>
+              );
+            }
+
             const isCurrent = state.activeStep === step.id;
             const isUnlocked =
               step.id === "product" ||
@@ -173,8 +249,22 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
         </ol>
       </nav>
 
-      {/* Paso 1: Selector de tamaño y orientación */}
-      {state.activeStep === "product" && (
+      {/* Pantalla final de confirmación (bloquea el retorno a pasos previos ya enviados) */}
+      {confirmedOrder ? (
+        <section aria-label="Confirmación de pedido" className="py-2">
+          <OrderConfirmation
+            order={confirmedOrder}
+            productName={confirmedProductName ?? selectedProduct.name}
+            redirectCountdownSeconds={redirectCountdownSeconds}
+            autoOpenBlocked={autoOpenBlocked}
+            onCancelAutoRedirect={cancelAutoRedirect}
+            onStartNewDesign={handleStartNewDesign}
+          />
+        </section>
+      ) : (
+        <>
+          {/* Paso 1: Selector de tamaño y orientación */}
+          {state.activeStep === "product" && (
         <>
           <ProductSelector
             products={products}
@@ -395,58 +485,51 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
             )}
           </div>
 
-          {confirmedOrder ? (
-            <OrderConfirmation
-              order={confirmedOrder}
-              productName={selectedProduct.name}
-              redirectCountdownSeconds={redirectCountdownSeconds}
-              autoOpenBlocked={autoOpenBlocked}
-              onCancelAutoRedirect={cancelAutoRedirect}
-            />
-          ) : (
-            <>
-              <OrderCheckoutForm
-                product={selectedProduct}
-                orientation={state.orientation}
-                effectiveDimensionsMm={effectiveDimensionsMm}
-                image={state.image}
-                box={state.box}
-                resolutionStatus={resolutionStatus}
-                isSubmitting={isSubmitting}
-                submitError={submitError}
-                serverFieldErrors={serverFieldErrors}
-                onSubmit={async (customer) => {
-                  if (!state.image) {
-                    return;
-                  }
-                  await submitOrder({
-                    product: selectedProduct,
-                    orientation: state.orientation,
-                    image: state.image,
-                    transform: state.transform,
-                    box: state.box,
-                    resolutionStatus,
-                    customer,
-                  });
-                }}
-              />
+          <OrderCheckoutForm
+            product={selectedProduct}
+            orientation={state.orientation}
+            effectiveDimensionsMm={effectiveDimensionsMm}
+            image={state.image}
+            transform={state.transform}
+            box={state.box}
+            resolutionStatus={resolutionStatus}
+            isSubmitting={isSubmitting}
+            submitError={submitError}
+            serverFieldErrors={serverFieldErrors}
+            onSubmit={async (customer) => {
+              if (!state.image) {
+                return;
+              }
+              pendingProductNameRef.current = selectedProduct.name;
+              setConfirmedProductName(selectedProduct.name);
+              await submitOrder({
+                product: selectedProduct,
+                orientation: state.orientation,
+                image: state.image,
+                transform: state.transform,
+                box: state.box,
+                resolutionStatus,
+                customer,
+              });
+            }}
+          />
 
-              <div className="rounded-2xl border border-line/80 bg-surface-muted/45 px-4 py-3 text-center">
-                <p className="text-xs leading-relaxed text-ink-muted sm:text-sm">
-                  ¿Preferís pagar por transferencia o tenés alguna duda?{" "}
-                  <a
-                    href={whatsappDirectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:text-brand-hover"
-                  >
-                    Escribinos por WhatsApp
-                  </a>
-                </p>
-              </div>
-            </>
-          )}
+          <div className="rounded-2xl border border-line/80 bg-surface-muted/45 px-4 py-3 text-center">
+            <p className="text-xs leading-relaxed text-ink-muted sm:text-sm">
+              ¿Preferís pagar por transferencia o tenés alguna duda?{" "}
+              <a
+                href={whatsappDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:text-brand-hover"
+              >
+                Escribinos por WhatsApp
+              </a>
+            </p>
+          </div>
         </section>
+      )}
+        </>
       )}
     </div>
   );

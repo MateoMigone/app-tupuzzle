@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { getResolvedBoxFontFamily } from "@/config/fonts";
 import { SITE_CONFIG } from "@/config/site";
 import {
+  BOX_LID_METRICS,
   buildSafeZonePolygonPoints,
   clampAbsoluteToNormalizedPosition,
   resolveBoxElementRectPct,
@@ -40,8 +41,12 @@ interface DragSession {
   readonly elHeightPct: number;
 }
 
+const DEFAULT_LID_WIDTH_PX = 400;
 const DEFAULT_TEXT_SIZE_PCT: ElementSizePct = { widthPct: 40, heightPct: 8 };
-const DEFAULT_ICON_SIZE_PCT: ElementSizePct = { widthPct: 8, heightPct: 8 };
+const DEFAULT_ICON_SIZE_PCT: ElementSizePct = {
+  widthPct: BOX_LID_METRICS.iconSizeRatio * 100,
+  heightPct: BOX_LID_METRICS.iconSizeRatio * 100,
+};
 
 export function BoxLidPreview({
   config,
@@ -55,6 +60,7 @@ export function BoxLidPreview({
   const dragSessionRef = useRef<DragSession | null>(null);
 
   const [activeDrag, setActiveDrag] = useState<DragTarget | null>(null);
+  const [lidWidthPx, setLidWidthPx] = useState<number>(DEFAULT_LID_WIDTH_PX);
   const [textSizePct, setTextSizePct] = useState<ElementSizePct>(
     DEFAULT_TEXT_SIZE_PCT,
   );
@@ -74,14 +80,30 @@ export function BoxLidPreview({
     : null;
 
   const trimmedText = customization.text.trim();
-  const displayText = trimmedText.length > 0 ? trimmedText : config.placeholder;
-  const isLongText = displayText.length > 24;
+  const showPlaceholder = trimmedText.length === 0 && !compact;
+  const displayText =
+    trimmedText.length > 0
+      ? trimmedText
+      : showPlaceholder
+        ? config.placeholder
+        : "";
+  const isLongText = displayText.length > BOX_LID_METRICS.longTextThreshold;
 
   const resolvedFontFamily = selectedFont
     ? getResolvedBoxFontFamily(selectedFont)
     : undefined;
 
-  // Medir tamaños reales de la frase y del dibujo en % de la tapa para acotar con exactitud al corte diagonal
+  // Escala tipográfica y de ícono estrictamente proporcional al ancho real de la tapa
+  // (idéntica a `renderBoxLidCanvas` en `src/lib/canvas-export.ts` para paridad 1:1 en todos los dispositivos)
+  const fontSizePx =
+    lidWidthPx *
+    (isLongText
+      ? BOX_LID_METRICS.longTextFontRatio
+      : BOX_LID_METRICS.shortTextFontRatio);
+  const lineHeightPx = fontSizePx * BOX_LID_METRICS.lineHeightMultiplier;
+  const iconSizePx = lidWidthPx * BOX_LID_METRICS.iconSizeRatio;
+
+  // Medir ancho real de la tapa y cajas reales de frase/dibujo en % para acotar 1:1 al corte diagonal
   useLayoutEffect(() => {
     const lidEl = lidRef.current;
     if (!lidEl) {
@@ -94,13 +116,20 @@ export function BoxLidPreview({
         return;
       }
 
+      setLidWidthPx((prev) =>
+        Math.abs(prev - lidRect.width) < 0.5 ? prev : lidRect.width,
+      );
+
       if (textElRef.current) {
         const tRect = textElRef.current.getBoundingClientRect();
-        const nextW = Math.min(62, (tRect.width / lidRect.width) * 100);
-        const nextH = Math.min(40, (tRect.height / lidRect.height) * 100);
+        const nextW = Math.min(
+          BOX_LID_METRICS.maxTextWidthPct,
+          (tRect.width / lidRect.width) * 100,
+        );
+        const nextH = Math.min(60, (tRect.height / lidRect.height) * 100);
         setTextSizePct((prev) =>
-          Math.abs(prev.widthPct - nextW) < 0.25 &&
-          Math.abs(prev.heightPct - nextH) < 0.25
+          Math.abs(prev.widthPct - nextW) < 0.2 &&
+          Math.abs(prev.heightPct - nextH) < 0.2
             ? prev
             : { widthPct: nextW, heightPct: nextH },
         );
@@ -111,8 +140,8 @@ export function BoxLidPreview({
         const nextW = Math.min(20, (iRect.width / lidRect.width) * 100);
         const nextH = Math.min(20, (iRect.height / lidRect.height) * 100);
         setIconSizePct((prev) =>
-          Math.abs(prev.widthPct - nextW) < 0.25 &&
-          Math.abs(prev.heightPct - nextH) < 0.25
+          Math.abs(prev.widthPct - nextW) < 0.2 &&
+          Math.abs(prev.heightPct - nextH) < 0.2
             ? prev
             : { widthPct: nextW, heightPct: nextH },
         );
@@ -133,7 +162,7 @@ export function BoxLidPreview({
       observer.observe(iconElRef.current);
     }
     return () => observer.disconnect();
-  }, [displayText, customization.fontId, customization.iconId, compact]);
+  }, [displayText, customization.fontId, customization.iconId, compact, lidWidthPx]);
 
   const zone = config.engravingSafeZone;
   const textRect = resolveBoxElementRectPct(
@@ -273,54 +302,50 @@ export function BoxLidPreview({
         )}
 
         {/* Frase arrastrable libremente dentro de la mitad izquierda diagonal */}
-        <div
-          ref={textElRef}
-          role={isInteractive ? "group" : undefined}
-          aria-label={
-            isInteractive
-              ? "Mover posición de la frase en la mitad izquierda de la tapa"
-              : undefined
-          }
-          onPointerDown={(event) => handleElementPointerDown(event, "text")}
-          onPointerMove={handleElementPointerMove}
-          onPointerUp={handleElementPointerEnd}
-          onPointerCancel={handleElementPointerEnd}
-          className={`absolute px-1.5 py-0.5 text-center ${
-            isInteractive
-              ? `touch-none select-none rounded-lg transition-shadow ${
-                  activeDrag === "text"
-                    ? "z-20 cursor-grabbing bg-white/35 ring-2 ring-ink/55"
-                    : "z-10 cursor-grab hover:bg-white/20 hover:ring-1 hover:ring-ink/35"
-                }`
-              : "pointer-events-none"
-          }`}
-          style={{
-            left: `${textRect.leftPct}%`,
-            top: `${textRect.topPct}%`,
-            width: "max-content",
-            maxWidth: "58%",
-          }}
-        >
-          <p
-            className={`break-words leading-snug tracking-wide text-[#2b1c10] mix-blend-multiply transition-opacity ${
-              trimmedText.length > 0 ? "opacity-90" : "opacity-40"
-            } ${
-              compact
-                ? isLongText
-                  ? "text-[9px] sm:text-[10px]"
-                  : "text-[10px] sm:text-xs"
-                : isLongText
-                  ? "text-sm sm:text-base md:text-lg"
-                  : "text-base sm:text-lg md:text-xl"
+        {displayText.length > 0 && (
+          <div
+            ref={textElRef}
+            role={isInteractive ? "group" : undefined}
+            aria-label={
+              isInteractive
+                ? "Mover posición de la frase en la mitad izquierda de la tapa"
+                : undefined
+            }
+            onPointerDown={(event) => handleElementPointerDown(event, "text")}
+            onPointerMove={handleElementPointerMove}
+            onPointerUp={handleElementPointerEnd}
+            onPointerCancel={handleElementPointerEnd}
+            className={`absolute text-center ${
+              isInteractive
+                ? `touch-none select-none rounded-md transition-shadow ${
+                    activeDrag === "text"
+                      ? "z-20 cursor-grabbing bg-white/30 ring-2 ring-ink/55 ring-offset-2 ring-offset-transparent"
+                      : "z-10 cursor-grab hover:bg-white/20 hover:ring-1 hover:ring-ink/35 hover:ring-offset-2 hover:ring-offset-transparent"
+                  }`
+                : "pointer-events-none"
             }`}
             style={{
-              fontFamily: resolvedFontFamily,
-              fontWeight: selectedFont?.fontWeight ?? 600,
+              left: `${textRect.leftPct}%`,
+              top: `${textRect.topPct}%`,
+              width: "max-content",
+              maxWidth: `${BOX_LID_METRICS.maxTextWidthPct}%`,
             }}
           >
-            {displayText}
-          </p>
-        </div>
+            <p
+              className={`break-words text-[#2b1c10] mix-blend-multiply transition-opacity ${
+                trimmedText.length > 0 ? "opacity-90" : "opacity-40"
+              }`}
+              style={{
+                fontFamily: resolvedFontFamily,
+                fontWeight: selectedFont?.fontWeight ?? 600,
+                fontSize: `${fontSizePx}px`,
+                lineHeight: `${lineHeightPx}px`,
+              }}
+            >
+              {displayText}
+            </p>
+          </div>
+        )}
 
         {/* Dibujo monocromático arrastrable independientemente dentro de la mitad izquierda */}
         {selectedIcon && (
@@ -336,18 +361,20 @@ export function BoxLidPreview({
             onPointerMove={handleElementPointerMove}
             onPointerUp={handleElementPointerEnd}
             onPointerCancel={handleElementPointerEnd}
-            className={`absolute flex items-center justify-center p-1 ${
+            className={`absolute flex items-center justify-center ${
               isInteractive
-                ? `touch-none select-none rounded-lg transition-shadow ${
+                ? `touch-none select-none rounded-md transition-shadow ${
                     activeDrag === "icon"
-                      ? "z-20 cursor-grabbing bg-white/35 ring-2 ring-ink/55"
-                      : "z-10 cursor-grab hover:bg-white/20 hover:ring-1 hover:ring-ink/35"
+                      ? "z-20 cursor-grabbing bg-white/30 ring-2 ring-ink/55 ring-offset-2 ring-offset-transparent"
+                      : "z-10 cursor-grab hover:bg-white/20 hover:ring-1 hover:ring-ink/35 hover:ring-offset-2 hover:ring-offset-transparent"
                   }`
                 : "pointer-events-none"
             }`}
             style={{
               left: `${iconRect.leftPct}%`,
               top: `${iconRect.topPct}%`,
+              width: `${iconSizePx}px`,
+              height: `${iconSizePx}px`,
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -355,11 +382,7 @@ export function BoxLidPreview({
               src={selectedIcon.svgPath}
               alt={selectedIcon.label}
               draggable={false}
-              className={
-                compact
-                  ? "h-4 w-4 shrink-0 opacity-85 mix-blend-multiply select-none"
-                  : "h-7 w-7 shrink-0 opacity-85 mix-blend-multiply select-none sm:h-9 sm:w-9"
-              }
+              className="h-full w-full shrink-0 opacity-85 mix-blend-multiply select-none"
             />
           </div>
         )}

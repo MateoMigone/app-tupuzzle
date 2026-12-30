@@ -9,6 +9,7 @@ export interface OrderConfirmationProps {
   readonly redirectCountdownSeconds: number | null;
   readonly autoOpenBlocked: boolean;
   readonly onCancelAutoRedirect: () => void;
+  readonly onStartNewDesign: () => void;
 }
 
 export function OrderConfirmation({
@@ -17,6 +18,7 @@ export function OrderConfirmation({
   redirectCountdownSeconds,
   autoOpenBlocked,
   onCancelAutoRedirect,
+  onStartNewDesign,
 }: OrderConfirmationProps) {
   const [copied, setCopied] = useState(false);
 
@@ -156,6 +158,17 @@ export function OrderConfirmation({
         >
           Escribinos por WhatsApp con tu código {order.referenceCode}
         </a>
+      </div>
+
+      {/* Acción terciaria limpia para armar un segundo diseño desde cero */}
+      <div className="border-t border-line/70 pt-3">
+        <button
+          type="button"
+          onClick={onStartNewDesign}
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-xs font-semibold text-ink-muted transition-colors hover:border-ink/45 hover:text-ink sm:text-sm"
+        >
+          Diseñar otro rompecabezas
+        </button>
       </div>
     </div>
   );

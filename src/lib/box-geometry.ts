@@ -3,6 +3,20 @@ import type {
   BoxEngravingSafeZone,
 } from "@/types/product";
 
+/**
+ * Métricas proporcionales únicas compartidas entre la vista previa interactiva DOM (`BoxLidPreview`)
+ * y el renderizado en HTML5 Canvas (`renderBoxLidCanvas`) para garantizar paridad visual 1:1
+ * en editor, miniatura del resumen, vista previa descargable e imagen enviada al taller.
+ */
+export const BOX_LID_METRICS = {
+  shortTextFontRatio: 0.044,
+  longTextFontRatio: 0.036,
+  longTextThreshold: 24,
+  lineHeightMultiplier: 1.24,
+  maxTextWidthPct: 56,
+  iconSizeRatio: 0.072,
+} as const;
+
 export interface ResolvedBoxElementRectPct {
   /** Posición izquierda del elemento en % (0–100) respecto a la tapa completa */
   readonly leftPct: number;

@@ -8,11 +8,14 @@ import type {
   BoxCustomization,
   BoxElementPosition,
   BoxIconPosition,
+  OrderSuccessResponse,
   Orientation,
   ProductTemplate,
 } from "@/types/product";
 
 const DRAFT_STORAGE_KEY = "tu-puzzle:designer-draft:v1";
+const CONFIRMED_ORDER_STORAGE_KEY = "tu-puzzle:last-confirmed-order:v1";
+const CONFIRMED_ORDER_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
 const DRAFT_VERSION = 1;
 
 const IDB_NAME = "tu-puzzle-drafts";
@@ -401,4 +404,104 @@ export async function clearSavedDraft(): Promise<void> {
     }
   }
   await clearDraftPhoto();
+}
+
+export interface PersistedConfirmedOrder {
+  readonly order: OrderSuccessResponse;
+  readonly productName: string;
+  readonly savedAt: number;
+}
+
+/**
+ * Guarda únicamente el comprobante liviano del último pedido confirmado (código TP-DDMM-XXXX,
+ * links de Tiendanube y WhatsApp) por 24 h para que el cliente no pierda su código si fue a
+ * Tiendanube en la misma pestaña y vuelve hacia atrás.
+ */
+export function saveLastConfirmedOrder(
+  order: OrderSuccessResponse,
+  productName: string,
+): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const payload: PersistedConfirmedOrder = {
+    order,
+    productName,
+    savedAt: Date.now(),
+  };
+  try {
+    window.localStorage.setItem(
+      CONFIRMED_ORDER_STORAGE_KEY,
+      JSON.stringify(payload),
+    );
+  } catch {
+    // Degradar en silencio en modo incógnito estricto
+  }
+}
+
+export function loadLastConfirmedOrder(): PersistedConfirmedOrder | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(CONFIRMED_ORDER_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || !isRecord(parsed.order)) {
+      return null;
+    }
+
+    const savedAt = isFiniteNumber(parsed.savedAt) ? parsed.savedAt : 0;
+    if (Date.now() - savedAt > CONFIRMED_ORDER_TTL_MS) {
+      clearLastConfirmedOrder();
+      return null;
+    }
+
+    const { order } = parsed;
+    if (
+      order.ok !== true ||
+      typeof order.referenceCode !== "string" ||
+      typeof order.tiendanubeCartUrl !== "string" ||
+      typeof order.whatsappFallbackUrl !== "string" ||
+      typeof order.createdAtIso !== "string" ||
+      typeof parsed.productName !== "string"
+    ) {
+      return null;
+    }
+
+    return {
+      order: {
+        ok: true,
+        referenceCode: order.referenceCode as OrderSuccessResponse["referenceCode"],
+        tiendanubeCartUrl: order.tiendanubeCartUrl,
+        whatsappFallbackUrl: order.whatsappFallbackUrl,
+        createdAtIso: order.createdAtIso,
+      },
+      productName: parsed.productName,
+      savedAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearLastConfirmedOrder(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    window.localStorage.removeItem(CONFIRMED_ORDER_STORAGE_KEY);
+  } catch {
+    // Ignorar
+  }
 }

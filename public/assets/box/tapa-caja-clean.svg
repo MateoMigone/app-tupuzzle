@@ -18,6 +18,18 @@
     <filter id="lidShadow" x="-6%" y="-6%" width="112%" height="112%">
       <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#2A1D12" flood-opacity="0.18"/>
     </filter>
+    <mask id="tpLidLogoCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="100">
+      <rect x="0" y="0" width="150" height="100" fill="#FFFFFF"/>
+      <!-- Letras "uz" caladas (sin grabar) dentro de la pieza de rompecabezas -->
+      <path
+        d="M51 50 H56.2 V61.5 C56.2 64.6 57.6 66 60.2 66 C62.9 66 64.3 64.3 64.3 61 V50 H69.5 V70 H64.5 V67.3 C63.1 69.3 60.8 70.4 58.1 70.4 C53.6 70.4 51 67.4 51 62.2 Z"
+        fill="#000000"
+      />
+      <path
+        d="M73.5 50 H92.6 V54.4 L80.2 65.6 H92.6 V70 H73 V65.6 L84.8 54.4 H73.5 Z"
+        fill="#000000"
+      />
+    </mask>
   </defs>
 
   <!-- Fondo neutro limpio (sin piso ni distracciones) -->
@@ -57,38 +69,27 @@
       <path d="M390.57,226.74c.98.39,2.5,1.01,4.26,1.87,13.73,6.76,21.01,17.66,22.35,19.72,2.2,3.4,4.04,7.05,5.46,10.92,4.95,13.42,4.48,28.18-1.32,41.56-15.82,39.42-61.7,77.98-97.4,103.39l-1.67-2.3c35.39-25.18,80.84-63.35,96.42-102.17,11.28-26.05.25-56.16-25.12-68.58-2.89-1.42-6.08-2.53-6.08-2.53l3.09-1.88Z" stroke="#2F261F" stroke-width="1.2"/>
     </g>
 
-    <!-- Logo grabado "tu puzzle" en esquina inferior derecha (fiel a tapa-caja.jpeg) -->
-    <g transform="translate(465, 512)" fill="#624933" opacity="0.92">
-      <!-- Palabra "tu" vertical a la izquierda -->
-      <text
-        x="16"
-        y="72"
-        transform="rotate(-90 16 72)"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="18"
-        font-weight="700"
-        letter-spacing="1"
-      >tu</text>
-      <!-- Pieza de rompecabezas con recorte de la "p" -->
-      <path d="M26 22 H47 C47 16 44 13 44 9 C44 4 49 0 55 0 C61 0 66 4 66 9 C66 13 63 16 63 22 H84 V44 H77 C72 44 68 48 68 53 C68 58 72 62 77 62 H84 V80 H26 V60 H34 C40 60 44 55 44 49 C44 43 40 38 34 38 H26 Z"/>
-      <!-- Palabra "uzzle" -->
-      <text
-        x="52"
-        y="63"
-        fill="#E0DBD0"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="25"
-        font-weight="800"
-      >u</text>
-      <text
-        x="68"
-        y="63"
-        fill="#624933"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="25"
-        font-weight="800"
-        letter-spacing="-0.5"
-      >zzle</text>
+    <!-- Logo grabado "tu puzzle" en esquina inferior derecha (fiel a la caja real) -->
+    <g transform="translate(436, 496) scale(1.06)" fill="#553B25" opacity="0.94">
+      <!-- Palabra "tu" vertical a la izquierda de la base de la pieza -->
+      <g transform="translate(18.5, 91.5) rotate(-90)">
+        <path d="M3.2 -13.5 H6.6 V-10.2 H9.5 V-7.2 H6.6 V-3.4 C6.6 -2.4 7.1 -2 8.1 -2 H9.5 V0.6 H7.1 C4.5 0.6 3.2 -0.6 3.2 -3.1 V-7.2 H0.8 V-10.2 H3.2 Z"/>
+        <path d="M11.5 -10.2 H14.9 V-4 C14.9 -2.4 15.7 -1.7 17.1 -1.7 C18.5 -1.7 19.3 -2.6 19.3 -4.3 V-10.2 H22.7 V0.5 H19.4 V-1 C18.6 0.1 17.4 0.8 15.9 0.8 C13.1 0.8 11.5 -0.9 11.5 -3.7 Z"/>
+      </g>
+
+      <!-- Pieza de rompecabezas: traba superior, calado izquierdo formando la "p" y borde derecho recto -->
+      <path
+        mask="url(#tpLidLogoCutout)"
+        d="M24 25 H49.5 C51.5 22 47 16 48 10 C49 3.5 53.8 1 59 1 C64.8 1 70 4 70 10.8 C70 16 65.8 21.5 67.8 25 H92 V92 H24 V69 C28 69 31 71 35 71 C41.5 71 46 65.5 46 58.5 C46 51.5 41.5 46 35 46 C31 46 28 48 24 48 Z"
+      />
+
+      <!-- Letras "zle" grabadas a la derecha del borde recto de la pieza -->
+      <path d="M94.5 50 H112.5 V54.4 L100.7 65.6 H112.5 V70 H94 V65.6 L105.8 54.4 H94.5 Z"/>
+      <path d="M116 42 H121.4 V70 H116 Z"/>
+      <path
+        fill-rule="evenodd"
+        d="M144.2 61.5 H130.1 C130.5 64.5 132.4 66.2 135.4 66.2 C137.4 66.2 138.9 65.4 139.9 64.1 L143.8 66.6 C141.9 69.1 139 70.5 135.1 70.5 C128.9 70.5 124.8 66.2 124.8 60 C124.8 53.9 128.9 49.6 134.9 49.6 C140.7 49.6 144.4 53.7 144.4 59.7 C144.4 60.3 144.3 60.9 144.2 61.5 Z M139.3 57.6 C139 54.9 137.3 53.5 134.8 53.5 C132.3 53.5 130.6 55 130.2 57.6 Z"
+      />
     </g>
   </g>
 </svg>
