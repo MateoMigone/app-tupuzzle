@@ -10,6 +10,7 @@ import {
 import { buildWhatsappOrderUrl } from "@/lib/whatsapp";
 import { getOrderEmailService } from "@/services/email";
 import type {
+  BoxElementPosition,
   BoxIconPosition,
   CustomerInfo,
   OrderErrorCode,
@@ -59,6 +60,21 @@ function parsePositiveFiniteNumber(value: unknown, fallback = 0): number {
     return value;
   }
   return fallback;
+}
+
+function parseBoxPosition(
+  value: unknown,
+  fallback: BoxElementPosition,
+): BoxElementPosition {
+  if (!isRecord(value)) {
+    return fallback;
+  }
+  const rawX = typeof value.x === "number" && Number.isFinite(value.x) ? value.x : fallback.x;
+  const rawY = typeof value.y === "number" && Number.isFinite(value.y) ? value.y : fallback.y;
+  return {
+    x: Math.min(100, Math.max(0, Math.round(rawX * 10) / 10)),
+    y: Math.min(100, Math.max(0, Math.round(rawY * 10) / 10)),
+  };
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -233,6 +249,15 @@ export async function POST(request: Request): Promise<NextResponse> {
     product.customFields.allowedIconPositions[0] ??
     "top";
 
+  const validTextPosition = parseBoxPosition(
+    parsedJson.box.textPosition,
+    product.customFields.defaultTextPosition,
+  );
+  const validIconCoords = parseBoxPosition(
+    parsedJson.box.iconCoords,
+    product.customFields.defaultIconPosition,
+  );
+
   const exportPixelDimensions = isRecord(parsedJson.exportPixelDimensions)
     ? {
         width: Math.round(
@@ -261,6 +286,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       fontId: validFont?.id ?? "",
       iconId: validIconId,
       iconPosition: validIconPosition,
+      textPosition: validTextPosition,
+      iconCoords: validIconCoords,
     },
     customer: customerValidation.data,
   };

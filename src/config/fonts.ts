@@ -1,13 +1,13 @@
 import {
   Courier_Prime,
   Dancing_Script,
-  Jost,
   Montserrat,
+  Outfit,
   Playfair_Display,
 } from "next/font/google";
 import type { BoxFontOption } from "@/types/product";
 
-export const uiSansFont = Jost({
+export const uiSansFont = Outfit({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui-sans",

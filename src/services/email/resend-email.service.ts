@@ -44,8 +44,10 @@ function buildOrderEmailHtml(params: SendOrderNotificationParams): string {
       : "(Sin frase — caja lisa)";
 
   const iconSummary = selectedIcon
-    ? `${selectedIcon.label} (${metadata.box.iconPosition === "top" ? "arriba del texto" : "abajo del texto"})`
+    ? `${selectedIcon.label} (X ${Math.round(metadata.box.iconCoords.x)}%, Y ${Math.round(metadata.box.iconCoords.y)}%)`
     : "Sin ícono";
+
+  const textPosSummary = `X ${Math.round(metadata.box.textPosition.x)}%, Y ${Math.round(metadata.box.textPosition.y)}% (zona izquierda)`;
 
   const lowResBadge = metadata.lowResolutionAccepted
     ? `<p style="margin:12px 0;padding:10px 14px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;color:#92400e;font-weight:600;">⚠️ Atención taller: el cliente confirmó con resolución baja (${metadata.effectiveDpi} DPI; mínimo recomendado: ${product.minDpi} DPI).</p>`
@@ -81,6 +83,7 @@ function buildOrderEmailHtml(params: SendOrderNotificationParams): string {
         <h2 style="margin:0 0 10px;font-size:16px;color:#9a5b32;">Tapa de caja de madera</h2>
         <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;">
           <tr><td style="padding:5px 0;color:#665b52;width:170px;">Frase exacta</td><td style="padding:5px 0;font-weight:700;font-size:15px;">${escapeHtml(boxPhrase)}</td></tr>
+          <tr><td style="padding:5px 0;color:#665b52;">Ubicación frase</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(textPosSummary)}</td></tr>
           <tr><td style="padding:5px 0;color:#665b52;">Tipografía</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(selectedFont?.label ?? metadata.box.fontId)}</td></tr>
           <tr><td style="padding:5px 0;color:#665b52;">Ícono</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(iconSummary)}</td></tr>
         </table>

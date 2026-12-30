@@ -31,15 +31,33 @@ export interface BoxIconOption {
   readonly svgPath: string;
 }
 
+/** Punto del contorno derecho del área grabable (en % 0–100 de la tapa) */
+export interface BoxBoundaryPoint {
+  readonly yPct: number;
+  readonly maxRightPct: number;
+}
+
 export interface BoxEngravingSafeZone {
   /** Posición izquierda del área grabable en porcentaje (0–100) sobre la tapa */
   readonly leftPct: number;
   /** Posición superior del área grabable en porcentaje (0–100) sobre la tapa */
   readonly topPct: number;
-  /** Ancho del área grabable en porcentaje (0–100) */
+  /** Ancho máximo del área grabable en porcentaje (0–100) */
   readonly widthPct: number;
-  /** Alto del área grabable en porcentaje (0–100) */
+  /** Alto máximo del área grabable en porcentaje (0–100) */
   readonly heightPct: number;
+  /**
+   * Contorno derecho opcional ordenado por `yPct` creciente.
+   * Cuando está presente, define una zona no rectangular (ej. la mitad izquierda
+   * que surge de la línea diagonal de apertura y el borde superior/izquierdo del corazón).
+   */
+  readonly rightBoundary?: readonly BoxBoundaryPoint[];
+}
+
+/** Posición normalizada (0–100) dentro del área grabable izquierda de la tapa */
+export interface BoxElementPosition {
+  readonly x: number;
+  readonly y: number;
 }
 
 export interface BoxCustomFieldsConfig {
@@ -50,6 +68,10 @@ export interface BoxCustomFieldsConfig {
   readonly boxAspectRatio: number;
   /** Área segura donde se ubica la frase e ícono sin chocar con calados ni logo */
   readonly engravingSafeZone: BoxEngravingSafeZone;
+  /** Posición inicial recomendada para la frase dentro del área grabable */
+  readonly defaultTextPosition: BoxElementPosition;
+  /** Posición inicial recomendada para el ícono dentro del área grabable */
+  readonly defaultIconPosition: BoxElementPosition;
   readonly allowedFonts: readonly BoxFontOption[];
   readonly allowedIcons: readonly BoxIconOption[];
   readonly allowedIconPositions: readonly BoxIconPosition[];
@@ -86,6 +108,10 @@ export interface BoxCustomization {
   readonly fontId: string;
   readonly iconId: string | null;
   readonly iconPosition: BoxIconPosition;
+  /** Ubicación libre normalizada (0–100) de la frase dentro del área izquierda */
+  readonly textPosition: BoxElementPosition;
+  /** Ubicación libre normalizada (0–100) del ícono dentro del área izquierda */
+  readonly iconCoords: BoxElementPosition;
 }
 
 /** Código de referencia único generado en el servidor: TP-DDMM-XXXX */

@@ -54,7 +54,17 @@ function isOrderResponse(value: unknown): value is OrderResponse {
   );
 }
 
-export function useOrderSubmission(): UseOrderSubmissionResult {
+export interface UseOrderSubmissionOptions {
+  readonly onOrderConfirmed?: (order: OrderSuccessResponse) => void;
+}
+
+export function useOrderSubmission(
+  options?: UseOrderSubmissionOptions,
+): UseOrderSubmissionResult {
+  const onOrderConfirmedRef = useRef(options?.onOrderConfirmed);
+  useEffect(() => {
+    onOrderConfirmedRef.current = options?.onOrderConfirmed;
+  }, [options?.onOrderConfirmed]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [serverFieldErrors, setServerFieldErrors] = useState<
@@ -194,6 +204,7 @@ export function useOrderSubmission(): UseOrderSubmissionResult {
         }
 
         setConfirmedOrder(payload);
+        onOrderConfirmedRef.current?.(payload);
         setAutoOpenBlocked(false);
         setRedirectCountdownSeconds(AUTO_REDIRECT_SECONDS);
 

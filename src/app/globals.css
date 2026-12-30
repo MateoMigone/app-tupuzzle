@@ -6,7 +6,7 @@
   --bg-surface-muted: #f6f6f6;
   --text-primary: #111111;
   --text-secondary: #5c5c5c;
-  --accent-primary: #c1392b;
+  --accent-primary: #c0392b;
   --accent-primary-hover: #a52d21;
   --accent-soft: #fdf1f0;
   --accent-cta: #ffd300;
@@ -44,4 +44,25 @@ body {
   color: var(--text-primary);
   font-family: var(--font-ui-sans), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
+}
+
+@keyframes tp-marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tp-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tp-marquee-rtl 51s linear infinite;
+}
+
+.tp-marquee-track:has(.tp-marquee-text:hover),
+.tp-marquee-track:has(.tp-marquee-text:focus-visible) {
+  animation-play-state: paused;
 }

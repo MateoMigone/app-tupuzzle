@@ -172,11 +172,9 @@ export function OrderCheckoutForm({
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-ink-muted">Ícono en tapa</dt>
+            <dt className="text-ink-muted">Dibujo en tapa</dt>
             <dd className="font-semibold text-ink">
-              {selectedIcon
-                ? `${selectedIcon.label} (${box.iconPosition === "top" ? "arriba" : "abajo"})`
-                : "Sin ícono"}
+              {selectedIcon ? selectedIcon.label : "Sin dibujo"}
             </dd>
           </div>
         </dl>

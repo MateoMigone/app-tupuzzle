@@ -13,6 +13,7 @@ import { ProductSelector } from "@/components/product/ProductSelector";
 import { useImageUpload } from "@/hooks/useImageUpload";
 import { useOrderSubmission } from "@/hooks/useOrderSubmission";
 import { usePuzzleDesigner } from "@/hooks/usePuzzleDesigner";
+import { clearSavedDraft } from "@/lib/draft-storage";
 import { formatDimensionsCm } from "@/lib/geometry";
 import { buildWhatsappOrderUrl } from "@/lib/whatsapp";
 import type { DesignerStep } from "@/types/editor";
@@ -35,18 +36,38 @@ const STEPS: readonly {
 
 export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
   const {
+    isSubmitting,
+    submitError,
+    serverFieldErrors,
+    confirmedOrder,
+    redirectCountdownSeconds,
+    autoOpenBlocked,
+    submitOrder,
+    cancelAutoRedirect,
+  } = useOrderSubmission({
+    onOrderConfirmed: () => {
+      void clearSavedDraft();
+    },
+  });
+
+  const {
     state,
     selectedProduct,
     effectiveDimensionsMm,
     effectiveAspectRatio,
     resolutionStatus,
+    hasRestoredDraft,
     selectProduct,
     setOrientation,
     setActiveStep,
     setImage,
     updateTransform,
     updateBox,
-  } = usePuzzleDesigner(products);
+    dismissRestoredDraftNotice,
+    resetDesigner,
+  } = usePuzzleDesigner(products, {
+    pauseAutosave: confirmedOrder !== null,
+  });
 
   const {
     isLoading: isUploadingImage,
@@ -57,16 +78,13 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
     onImageLoaded: setImage,
   });
 
-  const {
-    isSubmitting,
-    submitError,
-    serverFieldErrors,
-    confirmedOrder,
-    redirectCountdownSeconds,
-    autoOpenBlocked,
-    submitOrder,
-    cancelAutoRedirect,
-  } = useOrderSubmission();
+  const handleStartOver = () => {
+    clearImage();
+    void resetDesigner();
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const whatsappDirectUrl = buildWhatsappOrderUrl({
     referenceCode: confirmedOrder?.referenceCode ?? null,
@@ -83,6 +101,36 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6">
+      {/* Aviso discreto cuando se recupera un diseño guardado previamente */}
+      {hasRestoredDraft && !confirmedOrder && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-xs text-ink sm:text-sm"
+        >
+          <p className="font-medium">
+            Retomamos tu último diseño guardado automáticamente.
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleStartOver}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:border-ink/45"
+            >
+              Empezar de cero
+            </button>
+            <button
+              type="button"
+              onClick={dismissRestoredDraftNotice}
+              aria-label="Cerrar aviso de diseño recuperado"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Navegación de pasos */}
       <nav aria-label="Pasos del diseñador" className="mb-6">
         <ol className="grid grid-cols-4 gap-2">
@@ -282,6 +330,7 @@ export function PuzzleDesignerShell({ products }: PuzzleDesignerShellProps) {
               <BoxLidPreview
                 config={selectedProduct.customFields}
                 customization={state.box}
+                onChange={updateBox}
               />
             </div>
 

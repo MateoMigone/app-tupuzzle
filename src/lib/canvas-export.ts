@@ -1,5 +1,6 @@
 import { getResolvedBoxFontFamily } from "@/config/fonts";
 import { SITE_CONFIG } from "@/config/site";
+import { resolveBoxElementRectPct } from "@/lib/box-geometry";
 import {
   buildPrintExportAttempts,
   evaluatePayloadBudget,
@@ -307,12 +308,8 @@ export async function renderBoxLidCanvas(
     : "serif";
   const fontWeight = selectedFont?.fontWeight ?? 600;
 
-  const { leftPct, topPct, widthPct, heightPct } = config.engravingSafeZone;
-  const safeX = (leftPct / 100) * width;
-  const safeY = (topPct / 100) * height;
-  const safeWidth = (widthPct / 100) * width;
-  const safeHeight = (heightPct / 100) * height;
-  const safeCenterX = safeX + safeWidth / 2;
+  const zone = config.engravingSafeZone;
+  const maxTextWrapWidth = width * 0.56;
 
   const trimmedText = box.text.trim();
   const baseFontSize = Math.round(
@@ -340,8 +337,7 @@ export async function renderBoxLidCanvas(
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bgImage, 0, 0, width, height);
 
-  const iconSize = Math.round(width * 0.068);
-  const gap = Math.round(height * 0.02);
+  const iconSize = Math.round(width * 0.072);
 
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
@@ -352,55 +348,48 @@ export async function renderBoxLidCanvas(
 
   const lines =
     trimmedText.length > 0
-      ? wrapTextLines(ctx, trimmedText, safeWidth * 0.94, 3)
+      ? wrapTextLines(ctx, trimmedText, maxTextWrapWidth, 3)
       : [];
   const lineHeight = Math.round(baseFontSize * 1.24);
   const textBlockHeight = lines.length * lineHeight;
 
-  const hasText = lines.length > 0;
-  const hasIcon = iconImage !== null;
+  if (lines.length > 0) {
+    const measuredLineWidths = lines.map((line) => ctx.measureText(line).width);
+    const textBlockWidth = Math.min(
+      maxTextWrapWidth,
+      Math.max(1, ...measuredLineWidths),
+    );
+    const textPos = box.textPosition ?? config.defaultTextPosition;
+    const textRectPct = resolveBoxElementRectPct(
+      zone,
+      textPos,
+      (textBlockWidth / width) * 100,
+      (textBlockHeight / height) * 100,
+    );
+    const textLeft = (textRectPct.leftPct / 100) * width;
+    const textTop = (textRectPct.topPct / 100) * height;
+    const textCenterX = textLeft + textBlockWidth / 2;
 
-  const totalContentHeight =
-    (hasText ? textBlockHeight : 0) +
-    (hasIcon ? iconSize : 0) +
-    (hasText && hasIcon ? gap : 0);
-
-  let cursorY = safeY + (safeHeight - totalContentHeight) / 2;
-
-  const drawIcon = () => {
-    if (!iconImage) {
-      return;
+    for (let i = 0; i < lines.length; i += 1) {
+      const lineY = textTop + lineHeight * (i + 0.5);
+      ctx.fillText(lines[i] ?? "", textCenterX, lineY);
     }
+  }
+
+  if (iconImage) {
+    const iconPos = box.iconCoords ?? config.defaultIconPosition;
+    const iconRectPct = resolveBoxElementRectPct(
+      zone,
+      iconPos,
+      (iconSize / width) * 100,
+      (iconSize / height) * 100,
+    );
+    const iconLeft = (iconRectPct.leftPct / 100) * width;
+    const iconTop = (iconRectPct.topPct / 100) * height;
     ctx.save();
     ctx.globalAlpha = 0.85;
-    ctx.drawImage(
-      iconImage,
-      safeCenterX - iconSize / 2,
-      cursorY,
-      iconSize,
-      iconSize,
-    );
+    ctx.drawImage(iconImage, iconLeft, iconTop, iconSize, iconSize);
     ctx.restore();
-    cursorY += iconSize + (hasText ? gap : 0);
-  };
-
-  const drawLines = () => {
-    if (!hasText) {
-      return;
-    }
-    for (let i = 0; i < lines.length; i += 1) {
-      const lineY = cursorY + lineHeight * (i + 0.5);
-      ctx.fillText(lines[i] ?? "", safeCenterX, lineY);
-    }
-    cursorY += textBlockHeight + (hasIcon ? gap : 0);
-  };
-
-  if (box.iconPosition === "top") {
-    drawIcon();
-    drawLines();
-  } else {
-    drawLines();
-    drawIcon();
   }
 
   ctx.restore();
@@ -549,7 +538,7 @@ export async function generateWatermarkedPreviewBlob({
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    ctx.fillStyle = "#C1392B";
+    ctx.fillStyle = "#C0392B";
     ctx.fillRect(0, 0, canvasWidth, 16);
 
     // Encabezado con logo real de Tu Puzzle
@@ -563,7 +552,7 @@ export async function generateWatermarkedPreviewBlob({
     }
 
     if (!logoDrawn) {
-      ctx.fillStyle = "#C1392B";
+      ctx.fillStyle = "#C0392B";
       drawRoundedRectPath(ctx, padding, padding, 56, 56, 12);
       ctx.fill();
 

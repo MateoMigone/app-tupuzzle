@@ -71,7 +71,9 @@ export const BOX_ALLOWED_ICONS: readonly BoxIconOption[] = [
 
 /**
  * Configuración de la tapa cuadrada real de Tu Puzzle (tapa-caja-clean.svg, 650×644).
- * El área segura superior izquierda respeta la onda láser, el corazón central y el logo inferior derecho.
+ * La tapa se abre en dos mitades siguiendo la onda diagonal y el borde superior/izquierdo
+ * del corazón. `rightBoundary` modela exactamente esa mitad izquierda con margen de seguridad
+ * respecto al corte láser, las trabas de madera y el corazón.
  */
 const DEFAULT_BOX_CUSTOM_FIELDS: BoxCustomFieldsConfig = {
   maxLength: 130,
@@ -79,11 +81,31 @@ const DEFAULT_BOX_CUSTOM_FIELDS: BoxCustomFieldsConfig = {
   boxBackgroundImagePath: "/assets/box/tapa-caja-clean.svg",
   boxAspectRatio: 650 / 644,
   engravingSafeZone: {
-    leftPct: 8,
-    topPct: 8,
-    widthPct: 58,
-    heightPct: 27,
+    leftPct: 5.5,
+    topPct: 6.5,
+    widthPct: 68,
+    heightPct: 85,
+    rightBoundary: [
+      { yPct: 6.5, maxRightPct: 71.5 },
+      { yPct: 12, maxRightPct: 73.5 },
+      { yPct: 18, maxRightPct: 73.5 },
+      { yPct: 24, maxRightPct: 71.5 },
+      { yPct: 30, maxRightPct: 67.5 },
+      { yPct: 34.5, maxRightPct: 62.0 },
+      { yPct: 36, maxRightPct: 35.2 },
+      { yPct: 44, maxRightPct: 34.0 },
+      { yPct: 50, maxRightPct: 34.2 },
+      { yPct: 56, maxRightPct: 37.5 },
+      { yPct: 62, maxRightPct: 33.0 },
+      { yPct: 68, maxRightPct: 27.0 },
+      { yPct: 74, maxRightPct: 22.8 },
+      { yPct: 80, maxRightPct: 20.5 },
+      { yPct: 86, maxRightPct: 20.4 },
+      { yPct: 91.5, maxRightPct: 21.5 },
+    ],
   },
+  defaultTextPosition: { x: 45, y: 18 },
+  defaultIconPosition: { x: 45, y: 6 },
   allowedFonts: BOX_ALLOWED_FONTS,
   allowedIcons: BOX_ALLOWED_ICONS,
   allowedIconPositions: ["top", "bottom"],

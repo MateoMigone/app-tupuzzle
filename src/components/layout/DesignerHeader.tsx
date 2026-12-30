@@ -1,9 +1,12 @@
 import { SITE_CONFIG } from "@/config/site";
 
+const MARQUEE_REPEATS = Array.from({ length: 16 }, (_, index) => index);
+const MARQUEE_CYCLES = [0, 1] as const;
+
 export function DesignerHeader() {
   return (
-    <div className="sticky top-0 z-20">
-      <header className="border-b border-line bg-surface/98 backdrop-blur-sm">
+    <>
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/98 backdrop-blur-sm">
         <div className="mx-auto flex h-15 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
           <a
             href={SITE_CONFIG.storeUrl}
@@ -51,18 +54,48 @@ export function DesignerHeader() {
         </div>
       </header>
 
-      {/* Franja roja característica de tupuzzleok en Tiendanube */}
-      <div className="bg-brand text-white">
-        <div className="mx-auto flex h-7 w-full max-w-5xl items-center justify-center gap-3 overflow-hidden px-4 text-[11px] font-bold tracking-wide sm:h-8 sm:text-xs">
-          <span>tupuzzleok</span>
-          <span aria-hidden="true" className="opacity-55">
-            ·
-          </span>
-          <span className="truncate font-medium">
-            Puzzles y cajas de madera personalizadas
-          </span>
+      {/* Banner rojo con marquesina 360° (mitad 16× "tupuzzleok" clickeable a Instagram + mitad vacía) */}
+      <div
+        className="relative h-[65px] overflow-hidden bg-brand text-white"
+        aria-label="Instagram oficial @tupuzzleok"
+      >
+        <div className="tp-marquee-track h-full">
+          {MARQUEE_CYCLES.map((cycleIndex) => (
+            <div
+              key={cycleIndex}
+              aria-hidden={cycleIndex === 1 ? true : undefined}
+              className="flex h-full shrink-0 items-center"
+            >
+              {/* Primera mitad: 16 repeticiones de "tupuzzleok" clickeables (frena al pasar el cursor) */}
+              <a
+                href={SITE_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={cycleIndex === 1 ? -1 : undefined}
+                aria-label={
+                  cycleIndex === 0
+                    ? "Ir al Instagram de @tupuzzleok"
+                    : undefined
+                }
+                className="tp-marquee-text inline-flex h-full shrink-0 items-center gap-10 px-5 text-[20px] font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cta sm:gap-11"
+              >
+                {MARQUEE_REPEATS.map((itemIndex) => (
+                  <span key={itemIndex} className="whitespace-nowrap">
+                    tupuzzleok
+                  </span>
+                ))}
+              </a>
+
+              {/* Segunda mitad sin texto: deja ~1 s vacío tras salir el último texto (no frena ni es clickeable) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none h-full shrink-0 select-none"
+                style={{ width: "calc(100vw + 88px)" }}
+              />
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+    </>
   );
 }
