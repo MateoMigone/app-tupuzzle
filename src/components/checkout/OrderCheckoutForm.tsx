@@ -1,12 +1,13 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { BoxLidPreview } from "@/components/box/BoxLidPreview";
 import { formatDimensionsCm } from "@/lib/geometry";
 import {
   type CustomerFieldErrors,
   validateCustomerInfo,
 } from "@/lib/validation";
-import type { ResolutionStatus } from "@/types/editor";
+import type { LoadedImageAsset, ResolutionStatus } from "@/types/editor";
 import type {
   BoxCustomization,
   CustomerInfo,
@@ -19,6 +20,7 @@ export interface OrderCheckoutFormProps {
   readonly product: ProductTemplate;
   readonly orientation: Orientation;
   readonly effectiveDimensionsMm: DimensionsMm;
+  readonly image: LoadedImageAsset | null;
   readonly box: BoxCustomization;
   readonly resolutionStatus: ResolutionStatus | null;
   readonly isSubmitting: boolean;
@@ -31,6 +33,7 @@ export function OrderCheckoutForm({
   product,
   orientation,
   effectiveDimensionsMm,
+  image,
   box,
   resolutionStatus,
   isSubmitting,
@@ -110,6 +113,36 @@ export function OrderCheckoutForm({
       {/* Resumen compacto del diseño */}
       <aside className="space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5">
         <h2 className="text-base font-bold text-ink">Resumen de tu diseño</h2>
+
+        {/* Miniaturas visuales de la foto y la tapa de la caja */}
+        <div className="grid grid-cols-2 gap-3">
+          {image && (
+            <div className="space-y-1">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-surface-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image.objectUrl}
+                  alt="Foto cargada para el rompecabezas"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <p className="text-center text-[11px] font-medium text-ink-muted">
+                Foto seleccionada
+              </p>
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <BoxLidPreview
+              config={product.customFields}
+              customization={box}
+              compact
+            />
+            <p className="text-center text-[11px] font-medium text-ink-muted">
+              Tapa de caja
+            </p>
+          </div>
+        </div>
 
         <dl className="space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-2 border-b border-line/70 pb-2">

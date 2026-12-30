@@ -10,11 +10,13 @@ import type {
 export interface BoxLidPreviewProps {
   readonly config: BoxCustomFieldsConfig;
   readonly customization: BoxCustomization;
+  readonly compact?: boolean;
 }
 
 export function BoxLidPreview({
   config,
   customization,
+  compact = false,
 }: BoxLidPreviewProps) {
   const selectedFont =
     config.allowedFonts.find((font) => font.id === customization.fontId) ??
@@ -40,7 +42,11 @@ export function BoxLidPreview({
       src={selectedIcon.svgPath}
       alt={selectedIcon.label}
       draggable={false}
-      className="h-9 w-9 shrink-0 opacity-85 mix-blend-multiply select-none sm:h-11 sm:w-11"
+      className={
+        compact
+          ? "h-5 w-5 shrink-0 opacity-85 mix-blend-multiply select-none"
+          : "h-9 w-9 shrink-0 opacity-85 mix-blend-multiply select-none sm:h-11 sm:w-11"
+      }
     />
   ) : null;
 
@@ -60,16 +66,24 @@ export function BoxLidPreview({
         />
 
         {/* Área segura de grabado/impresión con integración sobre la veta */}
-        <div className="pointer-events-none absolute inset-[16%] flex flex-col items-center justify-center gap-2.5 px-3 text-center sm:gap-3">
+        <div
+          className={`pointer-events-none absolute inset-[16%] flex flex-col items-center justify-center px-3 text-center ${
+            compact ? "gap-1.5" : "gap-2.5 sm:gap-3"
+          }`}
+        >
           {customization.iconPosition === "top" && iconElement}
 
           <p
             className={`max-w-full break-words leading-snug tracking-wide text-[#2b1c10] mix-blend-multiply transition-opacity ${
               trimmedText.length > 0 ? "opacity-90" : "opacity-40"
             } ${
-              isLongText
-                ? "text-lg sm:text-xl md:text-2xl"
-                : "text-xl sm:text-2xl md:text-3xl"
+              compact
+                ? isLongText
+                  ? "text-xs sm:text-sm"
+                  : "text-sm sm:text-base"
+                : isLongText
+                  ? "text-lg sm:text-xl md:text-2xl"
+                  : "text-xl sm:text-2xl md:text-3xl"
             }`}
             style={{
               fontFamily: resolvedFontFamily,
@@ -83,16 +97,20 @@ export function BoxLidPreview({
         </div>
 
         {/* Etiqueta discreta del estado de personalización */}
-        <div className="pointer-events-none absolute bottom-2.5 right-2.5">
-          <span className="rounded-full bg-ink/70 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-            {hasContent ? "Tapa personalizada" : "Sin dedicatoria aún"}
-          </span>
-        </div>
+        {!compact && (
+          <div className="pointer-events-none absolute bottom-2.5 right-2.5">
+            <span className="rounded-full bg-ink/70 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+              {hasContent ? "Tapa personalizada" : "Sin dedicatoria aún"}
+            </span>
+          </div>
+        )}
       </div>
 
-      <p className="px-1 text-xs leading-relaxed text-ink-muted">
-        {SITE_CONFIG.illustrativePreviewNotice}
-      </p>
+      {!compact && (
+        <p className="px-1 text-xs leading-relaxed text-ink-muted">
+          {SITE_CONFIG.illustrativePreviewNotice}
+        </p>
+      )}
     </div>
   );
 }

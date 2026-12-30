@@ -34,10 +34,13 @@ export function sanitizeBoxText(
   const normalizedWhitespace = raw.replace(/[\r\n\t]+/g, " ");
   const withoutEmojis = stripNativeEmojis(normalizedWhitespace);
   const hadEmojisRemoved = withoutEmojis !== normalizedWhitespace;
+  const cleaned = hadEmojisRemoved
+    ? withoutEmojis.replace(/ {2,}/g, " ")
+    : withoutEmojis;
 
   const safeMax = Math.max(0, maxLength);
-  const wasTruncated = withoutEmojis.length > safeMax;
-  const text = wasTruncated ? withoutEmojis.slice(0, safeMax) : withoutEmojis;
+  const wasTruncated = cleaned.length > safeMax;
+  const text = wasTruncated ? cleaned.slice(0, safeMax) : cleaned;
 
   return {
     text,

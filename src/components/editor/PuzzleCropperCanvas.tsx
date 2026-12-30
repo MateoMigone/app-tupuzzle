@@ -100,7 +100,7 @@ export default function PuzzleCropperCanvas({
         minZoom={minZoom}
         maxZoom={maxZoom}
         cropShape="rect"
-        objectFit="cover"
+        objectFit="contain"
         showGrid={false}
         restrictPosition
         disableAutomaticStylesInjection
@@ -115,7 +115,14 @@ export default function PuzzleCropperCanvas({
         }}
         cropperProps={{
           "aria-label": "Encuadre de foto con gestos táctiles",
-          style: {
+        }}
+        style={{
+          containerStyle: {
+            touchAction: "none",
+            userSelect: "none",
+            WebkitUserSelect: "none",
+          },
+          cropAreaStyle: {
             touchAction: "none",
             userSelect: "none",
             WebkitUserSelect: "none",
@@ -125,7 +132,7 @@ export default function PuzzleCropperCanvas({
           containerClassName: "touch-none select-none",
           mediaClassName: "select-none",
           cropAreaClassName:
-            "!border-2 !border-white/90 !shadow-[0_0_0_9999px_rgba(24,20,17,0.58)]",
+            "!border-2 !border-white/95 !shadow-[0_0_0_9999px_rgba(24,20,17,0.58)]",
         }}
       />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { getResolvedBoxFontFamily } from "@/config/fonts";
 import { sanitizeBoxText } from "@/lib/validation";
 import type {
@@ -28,18 +28,42 @@ export function BoxCustomizationForm({
   const textInputId = useId();
   const helperId = useId();
   const [emojiBlockedNotice, setEmojiBlockedNotice] = useState(false);
+  const emojiNoticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (emojiNoticeTimerRef.current !== null) {
+        window.clearTimeout(emojiNoticeTimerRef.current);
+      }
+    };
+  }, []);
 
   const currentLength = customization.text.length;
   const remaining = Math.max(0, config.maxLength - currentLength);
   const isNearLimit = remaining <= 5;
 
+  const clearEmojiNoticeTimer = () => {
+    if (emojiNoticeTimerRef.current !== null) {
+      window.clearTimeout(emojiNoticeTimerRef.current);
+      emojiNoticeTimerRef.current = null;
+    }
+  };
+
   const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const result = sanitizeBoxText(event.target.value, config.maxLength);
-    setEmojiBlockedNotice(result.hadEmojisRemoved);
+    if (result.hadEmojisRemoved) {
+      clearEmojiNoticeTimer();
+      setEmojiBlockedNotice(true);
+      emojiNoticeTimerRef.current = window.setTimeout(() => {
+        setEmojiBlockedNotice(false);
+        emojiNoticeTimerRef.current = null;
+      }, 5500);
+    }
     onChange({ text: result.text });
   };
 
   const handleClearText = () => {
+    clearEmojiNoticeTimer();
     setEmojiBlockedNotice(false);
     onChange({ text: "" });
   };
